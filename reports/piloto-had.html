@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isack Hadjar — temporada</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f4f6; color: #15151e;
+       font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 72px; }
+h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.02em; line-height: 1.15; }
+h2 { font-size: 18px; margin: 36px 0 6px; letter-spacing: -0.01em; }
+p.sub { margin: 0 0 18px; color: #6b6b68; }
+p.story { margin: 3px 0 15px; font-size: 15px; max-width: 86ch;
+          color: #33332f; }
+p.note { margin: 3px 0 13px; color: #6b6b68; font-size: 13.5px; max-width: 86ch; }
+p.warn { margin: 3px 0 14px; padding: 11px 13px; background: #fff8e8;
+         border: 1px solid #f0dfae; border-radius: 8px; font-size: 13.5px;
+         color: #5c4a12; max-width: 92ch; }
+.hint { color: #1d4ed8; white-space: nowrap; }
+code { background: #f1f1ed; padding: 1px 4px; border-radius: 3px; font-size: 92%; }
+.cards { display: grid; gap: 10px; margin: 4px 0 6px;
+         grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card { background: #fff; border: 1px solid #e8e8e4; border-left: 3px solid #15151e;
+        border-radius: 10px; padding: 12px 14px; }
+.card .card-value { font-size: 21px; font-variant-numeric: tabular-nums; }
+.step-card { display: flex; align-items: center; gap: 12px; }
+.step-face { --team: #9a9aa4; display: inline-flex; align-items: flex-end;
+             justify-content: center; overflow: hidden; flex: none; width: 58px;
+             height: 58px; border-radius: 50%; color: #fff; font-weight: 700;
+             background: linear-gradient(160deg, var(--team) 0%, #15151e 130%); }
+.step-face.badge { align-items: center; font-size: 13px; }
+.step-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.step-pos { display: block; font-size: 12px; font-weight: 800; color: #e10600;
+            letter-spacing: .04em; }
+details.howto { margin: -6px 0 12px; }
+details.howto summary { cursor: pointer; color: #55555f; font-size: 13px;
+                        font-weight: 600; width: max-content; }
+details.howto summary:hover { color: #15151e; }
+details.howto p.note { margin-top: 6px; }
+.card-icon { display: block; font-size: 19px; line-height: 1.1; margin-bottom: 3px; }
+.tyre { display: inline-block; min-width: 22px; height: 22px; line-height: 18px;
+        border: 2.5px solid #999; border-radius: 50%; text-align: center;
+        font-size: 11px; font-weight: 700; vertical-align: 2px; padding: 0 2px; }
+.tyre-name { font-size: 12.5px; font-weight: 600; margin-left: 5px;
+             vertical-align: 3px; }
+td .tyre { min-width: 18px; height: 18px; line-height: 14px; font-size: 9.5px;
+           border-width: 2px; margin-right: 6px; vertical-align: 1px; }
+.cell-time { font-variant-numeric: tabular-nums; }
+td.best .tyre { border-color: #fff !important; color: #fff !important; }
+.card-value { display: block; font-size: 18px; font-weight: 650; }
+.card-label { display: block; color: #6b6b68; font-size: 12.5px; margin-top: 2px; }
+.podium { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 9px; }
+.step-card { flex: 1 1 200px; background: #fff; border: 1px solid #e8e8e4;
+             border-top: 4px solid #999; border-radius: 10px; padding: 11px 14px; }
+svg { width: 100%; height: auto; background: #fff; border: 1px solid #e8e8e4;
+      border-radius: 10px; }
+.tick { font-size: 11px; fill: #85857f; }
+.series-label { font-size: 11px; font-weight: 600; }
+.series-label.big { font-size: 13px; }
+.team-name { font-size: 12.5px; fill: #45453f; }
+.value-label { font-size: 12px; font-weight: 600; fill: #1a1a19; }
+.value-label .muted { fill: #85857f; font-weight: 500; }
+.panel-title { font-size: 12px; font-weight: 600; fill: #45453f; }
+.row-label { font-size: 12.5px; fill: #1a1a19; }
+.bar-text { font-size: 10.5px; font-weight: 700; fill: #fff; pointer-events: none;
+            paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: 2px; }
+.hoverable:hover { stroke: #1a1a19; stroke-width: 1.5; fill-opacity: 1; }
+.column:hover { fill: rgba(26,26,25,.07); }
+svg.focus [data-d] { opacity: .1; transition: opacity .08s; }
+svg.focus [data-d].on { opacity: 1; }
+svg.focus path.on { stroke-width: 3.2; }
+svg.focus circle.on[fill-opacity] { r: 4; fill-opacity: 1; }
+.tick .strong { font-weight: 700; fill: #1a1a19; }
+.range-key { align-items: center; gap: 8px; margin: 0 2px 9px; }
+.range-line { display: inline-block; width: 46px; height: 3px; border-radius: 2px;
+              background: #b9b9b3; }
+.range-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+             background: #1a1a19; }
+.legend { display: flex; gap: 15px; flex-wrap: wrap; margin: 7px 2px 0;
+          font-size: 13px; color: #45453f; }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+         margin-right: 6px; vertical-align: -1px; }
+i.swatch { display: inline-block; width: 3px; height: 13px; border-radius: 1px;
+           margin-right: 7px; vertical-align: -2px; }
+.scroller { max-height: 560px; overflow: auto; border: 1px solid #e8e8e4;
+            border-radius: 10px; background: #fff; }
+table.data { width: 100%; border-collapse: collapse; font-size: 12.5px;
+             background: #fff; }
+.scroller table.data { border: none; }
+table.data:not(.scroller table) { border: 1px solid #e8e8e4; border-radius: 10px;
+                                  overflow: hidden; }
+th { position: sticky; top: 0; background: #fff; text-align: left;
+     font-weight: 600; font-size: 11px; text-transform: uppercase;
+     letter-spacing: 0.04em; color: #6b6b68; padding: 8px 10px;
+     border-bottom: 1px solid #e0e0db; white-space: nowrap; }
+th.num { text-align: right; }
+td { padding: 6px 10px; border-bottom: 1px solid #f3f3ef; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.null { text-align: right; color: #c7c7c0; }
+td.flag { color: #45453f; }
+td.pos { font-weight: 650; width: 44px; }
+table.heat td { border-bottom: 2px solid #fff; border-right: 2px solid #fff; }
+table.heat td.best { background: #6d28d9; color: #fff; font-weight: 700; }
+td.best { background: #6d28d9; color: #fff; font-weight: 700; }
+tr.out-q1 td { color: #a3a39c; } tr.out-q1 td.best { color: #fff; }
+tr.out-q2 td { color: #74746d; } tr.out-q2 td.best { color: #fff; }
+tr.unclassified td { color: #9a9a93; }
+.muted-cell { color: #9a9a93; font-size: 11.5px; }
+.up { color: #15803d; } .down { color: #b91c1c; }
+p.count { margin: 6px 2px 0; font-size: 12px; color: #9a9a93; }
+.incidents { display: grid; gap: 9px;
+             grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
+.incident { background: #fff; border: 1px solid #e8e8e4; border-left: 4px solid
+            #c7c7c0; border-radius: 10px; padding: 10px 13px; font-size: 13px; }
+.incident.penalty { border-left-color: #b91c1c; }
+.incident.pending { border-left-color: #d97706; }
+.incident.warn { border-left-color: #1a1a19; }
+.incident.clear { border-left-color: #15803d; }
+.incident-head { font-size: 14px; }
+.incident-reason { color: #6b6b68; margin: 1px 0 7px; }
+.steps { line-height: 2; }
+.step { display: inline-block; padding: 0 7px; border-radius: 999px;
+        background: #f1f1ed; font-size: 12px; white-space: nowrap; }
+.step.penalty { background: #fee2e2; color: #7f1d1d; }
+.step.pending { background: #fef3c7; color: #78350f; }
+.step.clear, .step.served { background: #dcfce7; color: #14532d; }
+.arrow { color: #b0b0aa; }
+.two-col { display: grid; gap: 0 28px;
+           grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.bars { background: #fff; border: 1px solid #e8e8e4; border-radius: 10px;
+        padding: 9px 13px; }
+.bar-row { display: flex; align-items: center; gap: 9px; padding: 3px 0;
+           font-size: 12.5px; }
+.bar-row:hover { background: #f7f7f4; }
+.bar-label { width: 38px; font-weight: 650; }
+.bar-track { flex: 1; height: 13px; background: #f3f3ef; border-radius: 3px;
+             overflow: hidden; }
+.bar-track i { display: block; height: 100%; border-radius: 3px; }
+.bar-value { width: 96px; text-align: right; color: #45453f;
+             font-variant-numeric: tabular-nums; }
+details { background: #fff; border: 1px solid #e8e8e4; border-radius: 10px;
+          margin: 8px 0; padding: 0 13px; }
+details[open] { padding-bottom: 12px; }
+summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 14px; }
+.empty { color: #85857f; font-style: italic; }
+#tip { position: fixed; display: none; z-index: 20; pointer-events: none;
+       max-width: 430px; padding: 8px 11px; border-radius: 8px;
+       background: #1a1a19; color: #fff; font-size: 12.5px; line-height: 1.5;
+       white-space: pre-line; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
+#tip b { display: block; font-size: 13px; }
+.tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); }
+.js-only { display: none !important; }
+html.js .js-only { display: flex !important; }
+.topbar { position: sticky; top: 0; z-index: 30; background: #15151e;
+          color: #fff; border-bottom: 3px solid #e10600; }
+.topbar-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 54px;
+             display: flex; align-items: center; gap: 22px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff;
+         text-decoration: none; font-size: 16px; letter-spacing: .01em; }
+.brand b { font-weight: 700; }
+.brand-mark { width: 26px; height: 14px; background: #e10600;
+              transform: skewX(-24deg); border-radius: 2px;
+              box-shadow: 7px 0 0 -3px #fff; }
+.top-links { display: flex; gap: 4px; margin-right: auto; }
+.top-links a { color: #c9c9d1; text-decoration: none; font-size: 14px;
+               padding: 7px 12px; border-radius: 8px; }
+.top-links a:hover, .top-links a.active { color: #fff; background: #2a2a36; }
+.jump select { background: #2a2a36; color: #fff; border: 1px solid #3a3a48;
+               border-radius: 8px; padding: 7px 10px; font: inherit;
+               font-size: 13.5px; max-width: 300px; cursor: pointer; }
+.hero { background: linear-gradient(135deg, #15151e 0%, #262634 100%);
+        color: #fff; }
+.hero-in { max-width: 1120px; margin: 0 auto; padding: 30px 20px 26px; }
+.hero h1 { color: #fff; }
+.hero .kind { display: inline-block; vertical-align: 5px; margin-left: 6px;
+              font-size: 13px; font-weight: 600; letter-spacing: .04em;
+              text-transform: uppercase; background: #e10600;
+              padding: 3px 10px; border-radius: 999px; }
+.eyebrow { margin: 0 0 6px; color: #ff8a80; font-size: 12.5px;
+           font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.lead { margin: 4px 0 0; color: #b8b8c4; max-width: 70ch; }
+.kpis { display: grid; gap: 10px; margin-top: 22px;
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.kpi { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+       border-radius: 12px; padding: 12px 14px; }
+.kpi b { display: block; font-size: 26px; line-height: 1.1;
+         font-variant-numeric: tabular-nums; }
+.kpi span { color: #b8b8c4; font-size: 12.5px; }
+.weekend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.wk { display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px; }
+.wk-face { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: none;
+           background: #2a2a36; display: inline-flex; align-items: center;
+           justify-content: center; }
+.wk-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.wk-face i { font-style: normal; font-weight: 700; color: #b8b8c4; }
+.wk small { display: block; color: #ff8a80; font-size: 10.5px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: .07em; }
+.wk b { font-size: 15px; }
+.wk em { font-style: normal; color: #b8b8c4; font-size: 12.5px; margin-left: 6px; }
+.wk-badge { margin: 10px 0 0; color: #ffd166; font-size: 13.5px; font-weight: 600; }
+nav.sessions { display: flex; flex-wrap: wrap; align-items: center;
+               justify-content: space-between; gap: 12px; margin-top: 20px; }
+.segmented { display: inline-flex; background: rgba(255,255,255,.08);
+             border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+             padding: 3px; }
+.seg { color: #d6d6de; text-decoration: none; font-size: 14px; padding: 6px 16px;
+       border-radius: 7px; }
+.seg:hover { color: #fff; background: rgba(255,255,255,.08); }
+.seg.current { background: #fff; color: #15151e; font-weight: 650; }
+.stepper { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;
+       font-weight: 600; text-decoration: none; padding: 7px 14px;
+       border-radius: 9px; background: #e10600; color: #fff;
+       border: 1px solid #e10600; }
+.btn:hover { background: #c00500; }
+.btn.ghost { background: transparent; border-color: rgba(255,255,255,.25);
+             color: #fff; font-weight: 500; }
+.btn.ghost:hover { background: rgba(255,255,255,.08); }
+.btn.disabled { opacity: .35; pointer-events: none; }
+.btn span { max-width: 190px; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; }
+nav.tabbar { position: sticky; top: 57px; z-index: 10; display: flex;
+             flex-wrap: wrap; gap: 4px; margin: 0 0 22px; padding: 6px;
+             background: #fff; border: 1px solid #e4e4ea; border-radius: 12px;
+             box-shadow: 0 2px 10px rgba(21,21,30,.05); }
+nav.tabbar label { padding: 7px 14px; font-size: 14px; cursor: pointer;
+                   color: #55555f; border-radius: 8px; user-select: none; }
+nav.tabbar label:hover { color: #15151e; background: #f1f1f4; }
+.panels > section { display: none; }
+.card, .step-card, .bars, details, .incident, svg, .scroller,
+table.data:not(.scroller table) { border-color: #e4e4ea;
+  box-shadow: 0 1px 3px rgba(21,21,30,.04); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline;
+                gap: 4px 14px; }
+.section-head h2 { margin-top: 8px; }
+.toolbar { flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 16px;
+           padding: 10px; background: #fff; border: 1px solid #e4e4ea;
+           border-radius: 12px; }
+.toolbar input, .toolbar select { font: inherit; font-size: 14px;
+  padding: 7px 11px; border: 1px solid #d8d8e0; border-radius: 8px;
+  background: #fff; color: #15151e; }
+.toolbar input { flex: 1 1 220px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter { font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer;
+          border: 1px solid #d8d8e0; background: #fff; color: #33333d;
+          border-radius: 999px; }
+.filter:hover { border-color: #15151e; }
+.filter.on { background: #15151e; border-color: #15151e; color: #fff; }
+.shown { color: #85858f; font-size: 12.5px; margin-left: auto; }
+.event-grid { display: grid; gap: 14px;
+              grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.event-card { background: #fff; border: 1px solid #e4e4ea; border-radius: 14px;
+              padding: 15px 16px 14px; display: flex; flex-direction: column;
+              box-shadow: 0 1px 3px rgba(21,21,30,.04);
+              transition: box-shadow .15s, transform .15s; }
+.event-card:hover { box-shadow: 0 8px 24px rgba(21,21,30,.10);
+                    transform: translateY(-2px); }
+.event-head { display: flex; align-items: center; justify-content: space-between; }
+.round { font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #fff;
+         background: #15151e; padding: 2px 8px; border-radius: 6px;
+         border-left: 3px solid #e10600; }
+.event-card .when { color: #85858f; font-size: 12.5px;
+                    font-variant-numeric: tabular-nums; }
+.event-card h3 { margin: 10px 0 0; font-size: 18px; letter-spacing: -0.01em; }
+.place { margin: 0 0 10px; color: #6b6b75; font-size: 13px; }
+.people { display: flex; gap: 8px; margin-bottom: 12px; }
+.who { flex: 1; background: #f6f6f8; border-radius: 9px; padding: 6px 10px;
+       position: relative; min-height: 48px; }
+.who .face { position: absolute; right: 6px; bottom: 0; height: 46px; }
+.who small { display: block; color: #85858f; font-size: 11px;
+             text-transform: uppercase; letter-spacing: .05em; }
+.who b { font-size: 15px; }
+.session-links { display: grid; gap: 7px; margin-top: auto; }
+.session-link { display: grid; grid-template-columns: auto 1fr auto;
+                align-items: center; gap: 10px; padding: 9px 11px;
+                border: 1px solid #e4e4ea; border-radius: 10px;
+                text-decoration: none; color: #15151e; }
+.session-link:hover { border-color: #15151e; background: #fafafb; }
+.session-link:hover .go { color: #e10600; transform: translateX(2px); }
+.session-name { font-weight: 650; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 11.5px; color: #55555f; background: #f1f1f4;
+        padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.wet { background: #e0f2fe; color: #075985; }
+.chip.sc { background: #fef3c7; color: #78350f; }
+.chip.red { background: #fee2e2; color: #7f1d1d; }
+.go { color: #b0b0ba; transition: transform .15s; }
+.panel { margin-top: 14px; }
+.race-card { position: relative; align-items: center; text-align: center;
+             border-top: 5px solid var(--team); padding: 20px 16px 16px;
+             overflow: hidden; }
+.race-round { position: absolute; top: 10px; left: 12px; font-size: 12px;
+              font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.race-number { position: absolute; top: -4px; right: 10px; font-size: 64px;
+               font-weight: 800; color: var(--team); opacity: .13; line-height: 1; }
+.race-main { display: flex; flex-direction: column; align-items: center;
+             color: inherit; text-decoration: none; }
+.race-main:hover h3 { color: #e10600; }
+.race-face { width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
+             display: inline-flex; align-items: center; justify-content: center;
+             background: linear-gradient(160deg, var(--team) 0%, #15151e 130%);
+             color: #fff; font-weight: 800; font-size: 22px; margin-top: 6px; }
+.race-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.race-card h3 { margin: 12px 0 2px; }
+.race-card .place { margin: 0 0 10px; line-height: 1.45; }
+.race-who { display: flex; gap: 6px; width: 100%; }
+.race-who span { flex: 1; background: #f6f6f8; border-radius: 8px; padding: 5px 0; }
+.race-who small { display: block; color: #85858f; font-size: 10.5px;
+                  text-transform: uppercase; letter-spacing: .05em; }
+.race-who b { font-size: 15px; }
+.race-facts { margin: 10px 0 12px; color: #6b6b75; font-size: 12.5px;
+              min-height: 18px; }
+.session-buttons { display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
+                   margin-top: auto; }
+.session-btn:first-child:nth-last-child(3) ~ .session-btn.primary { flex-basis: 100%; }
+.session-btn { flex: 1; padding: 9px 6px; border-radius: 9px; font-size: 13.5px;
+               font-weight: 650; text-decoration: none; color: #15151e;
+               background: #fff; border: 1.5px solid #15151e;
+               white-space: nowrap; text-align: center;
+               transition: background .12s, color .12s; }
+.session-btn:hover { background: #15151e; color: #fff; }
+.session-btn.primary { background: #e10600; border-color: #e10600; color: #fff; }
+.session-btn.primary:hover { background: #b80500; border-color: #b80500; }
+.event-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e4e4ea;
+         color: #85858f; font-size: 12.5px; }
+@media (max-width: 720px) {
+  .topbar { position: static; }
+  .topbar-in { flex-wrap: wrap; height: auto; padding: 10px 16px 8px; row-gap: 8px; }
+  .brand span { white-space: nowrap; }
+  .top-links { order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .top-links a { padding: 6px 12px; white-space: nowrap; }
+  .jump { margin-left: auto; }
+  .jump select { max-width: 170px; }
+  h1 { font-size: 24px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  nav.tabbar { top: 0; overflow-x: auto; flex-wrap: nowrap; }
+  nav.tabbar label { white-space: nowrap; }
+}
+
+.avatar { --team: #9a9aa4; position: relative; display: inline-flex;
+          align-items: flex-end; justify-content: center; overflow: hidden;
+          width: 56px; height: 56px; border-radius: 50%; flex: none;
+          background: linear-gradient(160deg, var(--team) 0%, #15151e 130%); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.avatar.badge { flex-direction: column; align-items: center; justify-content: center;
+                color: #fff; }
+.avatar.badge b { font-size: 1.1em; line-height: 1; }
+.avatar.badge i { font-style: normal; font-size: .6em; opacity: .85; }
+.avatar.xs { width: 34px; height: 34px; font-size: 11px; }
+.avatar.sm { width: 46px; height: 46px; font-size: 13px; }
+.avatar.lg { width: 120px; height: 120px; font-size: 22px; }
+.avatar.xl { width: 220px; height: 220px; font-size: 40px;
+             border: 4px solid var(--team); }
+.champion-hero, .driver-hero {
+  background: radial-gradient(900px 400px at 15% 0%, var(--team) -60%, transparent 70%),
+              linear-gradient(135deg, #15151e 0%, #262634 100%); }
+.hero-in.champion { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; }
+.champ-text { flex: 1 1 380px; }
+.champ-text .kpis { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.champ-label { margin: 0; font-size: 15px; color: #fff; font-weight: 600;
+               letter-spacing: .02em; }
+.champion h1 { font-size: 44px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+.champ-team { --team: #999; flex: 0 1 250px; background: rgba(255,255,255,.06);
+              border: 1px solid rgba(255,255,255,.12); border-top: 4px solid var(--team);
+              border-radius: 14px; padding: 16px; color: #fff; }
+.champ-team small { display: block; color: #ff8a80; font-size: 11.5px; font-weight: 600;
+                    text-transform: uppercase; letter-spacing: .08em; }
+.champ-team b { display: block; font-size: 22px; margin: 4px 0 2px; }
+.champ-team span { color: #b8b8c4; font-size: 13px; }
+.faces { display: flex; gap: 8px; margin-top: 12px; }
+.leaders { display: grid; gap: 12px;
+           grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.leader { display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+          background: #fff; border: 1px solid #e4e4ea; border-radius: 14px;
+          text-decoration: none; color: #15151e;
+          box-shadow: 0 1px 3px rgba(21,21,30,.04); }
+.leader:hover { border-color: #15151e; }
+.leader small { display: block; color: #85858f; font-size: 11.5px;
+                text-transform: uppercase; letter-spacing: .05em; }
+.leader b { display: block; font-size: 15.5px; }
+.leader em { font-style: normal; color: #e10600; font-weight: 650; font-size: 13.5px; }
+.facts { display: grid; gap: 12px; margin-top: 12px;
+         grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.champ-text .kpis.wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+table.data td a { color: #15151e; font-weight: 600; text-decoration: none; }
+table.data td a:hover { color: #e10600; text-decoration: underline; }
+.fact { background: #15151e; color: #fff; border-radius: 14px; padding: 14px 16px; }
+.fact small { display: block; color: #ff8a80; font-size: 11.5px; font-weight: 600;
+              text-transform: uppercase; letter-spacing: .06em; }
+.fact b { display: block; font-size: 26px; margin: 4px 0 0; }
+.fact span { display: block; font-weight: 600; }
+.fact em { font-style: normal; color: #b8b8c4; font-size: 12.5px; }
+.standings-grid { align-items: start; }
+.driver-cell { display: flex; align-items: center; gap: 10px; color: inherit;
+               text-decoration: none; }
+.driver-cell:hover b { color: #e10600; }
+.driver-cell small { display: block; color: #85858f; font-size: 11.5px; }
+table.standings td { padding: 5px 10px; }
+.teams { padding: 12px 14px; }
+.team-row { display: grid; grid-template-columns: 22px 150px 1fr 46px; gap: 10px;
+            align-items: center; padding: 6px 0; font-size: 13.5px; }
+.team-pos { color: #85858f; font-weight: 650; }
+.team-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-points { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.winners { display: grid; gap: 10px;
+           grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.winner { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto;
+          column-gap: 10px; align-items: center; padding: 10px 12px; background: #fff;
+          border: 1px solid #e4e4ea; border-radius: 12px; text-decoration: none;
+          color: #15151e; }
+.winner:hover { border-color: #15151e; }
+.winner .avatar { grid-row: 1 / 4; }
+.winner-round { font-size: 11px; color: #e10600; font-weight: 700; }
+.winner-gp { font-size: 12.5px; color: #55555f; white-space: nowrap; overflow: hidden;
+             text-overflow: ellipsis; }
+.driver-grid { display: grid; gap: 14px;
+               grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.driver-card { --team: #999; position: relative; display: flex; flex-direction: column;
+               align-items: center; gap: 10px; padding: 20px 16px 14px;
+               background: #fff; border: 1px solid #e4e4ea; border-top: 5px solid var(--team);
+               border-radius: 14px; text-decoration: none; color: #15151e;
+               transition: box-shadow .15s, transform .15s; overflow: hidden; }
+.driver-card:hover { box-shadow: 0 10px 28px rgba(21,21,30,.12); transform: translateY(-2px); }
+.driver-pos { position: absolute; top: 10px; left: 12px; font-weight: 800; font-size: 13px; }
+.driver-number { position: absolute; top: 2px; right: 10px; font-size: 54px; font-weight: 800;
+                 color: var(--team); opacity: .14; line-height: 1; }
+.driver-name { text-align: center; }
+.driver-name b { display: block; font-size: 16.5px; }
+.driver-name small { color: #85858f; }
+.driver-stats { display: flex; gap: 6px; width: 100%; }
+.driver-stats span { flex: 1; text-align: center; background: #f6f6f8; border-radius: 8px;
+                     padding: 4px 0; font-size: 11.5px; color: #6b6b75; }
+.driver-stats b { display: block; font-size: 16px; color: #15151e; }
+.dnf { font-size: 14px; fill: #dc2626; font-weight: 700; }
+.duels { display: grid; gap: 12px;
+         grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.duel { background: #fff; border: 1px solid #e4e4ea; border-radius: 14px; padding: 14px 16px; }
+.duel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+             color: #85858f; }
+.duel-head b { color: #15151e; }
+.duel-row { display: grid; grid-template-columns: 100px 1fr 60px; gap: 10px;
+            align-items: center; font-size: 13px; padding: 3px 0; }
+.duel-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.duel-track { height: 12px; background: #f1f1f4; border-radius: 6px; overflow: hidden; }
+.duel-track i { display: block; height: 100%; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #e4e4ea;
+          border-radius: 14px; padding: 8px; }
+h3 { font-size: 15px; margin: 22px 0 8px; }
+table.heat { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 11.5px; }
+table.heat th { font-weight: 600; color: #85858f; padding: 2px 4px;
+                text-transform: none; letter-spacing: 0; background: none; }
+table.heat th.team-name { text-align: left; color: #15151e; white-space: nowrap;
+                          padding-right: 10px; }
+table.heat td.gap { text-align: center; padding: 6px 2px; border-radius: 4px;
+                    min-width: 30px; font-variant-numeric: tabular-nums; }
+table.heat td.none { color: #c4c4cc; }
+table.heat td.wet { background: repeating-linear-gradient(135deg, #e6eef8 0 4px,
+                    #f4f7fb 4px 8px); color: #1d4e89; }
+table.heat th.wet-head { color: #1d4e89; text-decoration: underline dotted; }
+.pace-chart { background: #fff; border: 1px solid #e4e4ea; border-radius: 14px;
+              padding: 10px 16px; }
+.pace-row { display: grid; grid-template-columns: 230px 1fr; gap: 14px;
+            align-items: center; padding: 7px 0; border-bottom: 1px solid #f1f1f4; }
+.pace-row:last-child { border-bottom: 0; }
+.pace-row .team-label { border-left: 3px solid var(--team); padding-left: 8px;
+                        font-weight: 650; font-size: 14px; }
+.pace-row .team-label small { display: block; font-weight: 400; color: #85858f;
+                              font-size: 11.5px; white-space: normal; }
+.pace-bars { display: grid; gap: 4px; }
+.pace-bar { display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: center; }
+.pace-bar em { font-style: normal; font-size: 12px; color: #55555f;
+               font-variant-numeric: tabular-nums; }
+.pace-bar .track { height: 12px; background: #f1f1f4; border-radius: 6px; overflow: hidden; }
+.pace-bar i { display: block; height: 100%; min-width: 3px; border-radius: 6px; }
+.pace-bar.empty { font-size: 11.5px; color: #85858f; padding-left: 8px; line-height: 18px; }
+.tyre-strip { display: flex; height: 22px; border-radius: 8px; overflow: hidden;
+              margin: 4px 0 12px; }
+.tyre-strip i { display: block; height: 100%; }
+.tyre-cards { display: grid; gap: 12px;
+              grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.tyre-card { background: #fff; border: 1px solid #e4e4ea; border-top: 4px solid var(--tyre);
+             border-radius: 14px; padding: 12px 14px; }
+.tyre-head { display: flex; align-items: center; justify-content: space-between; }
+.tyre-head b { font-size: 22px; }
+.tyre-card ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px;
+                color: #55555f; }
+.tyre-card li { padding: 2px 0; }
+.tyre-card li b { color: #15151e; }
+@media (max-width: 720px) {
+  .pace-row { grid-template-columns: 1fr; gap: 6px; }
+  .avatar.xl { width: 140px; height: 140px; }
+  .champ-text .kpis.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .champion h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body class="portal">
+<header class='topbar'><div class='topbar-in'><a class='brand' href='index.html'><i class='brand-mark'></i><span>F1 <b>Data Platform</b></span></a><nav class='top-links'><a href='index.html'>Temporada</a><a href='corridas.html'>Corridas</a><a href='pilotos.html' class='active'>Pilotos</a><a href='equipes.html'>Equipes</a></nav><label class='jump js-only'><span class='sr'>Ir para uma sessão</span><select id='jump'><option value=''>Ir para uma sessão…</option><optgroup label='Etapa 23 · Abu Dhabi Grand Prix 2026'><option value='2026-abu-dhabi-grand-prix-q.html'>Abu Dhabi Grand Prix 2026 — Classificação</option><option value='2026-abu-dhabi-grand-prix-r.html'>Abu Dhabi Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 22 · Qatar Grand Prix 2026'><option value='2026-qatar-grand-prix-q.html'>Qatar Grand Prix 2026 — Classificação</option><option value='2026-qatar-grand-prix-r.html'>Qatar Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 21 · Las Vegas Grand Prix 2026'><option value='2026-las-vegas-grand-prix-q.html'>Las Vegas Grand Prix 2026 — Classificação</option><option value='2026-las-vegas-grand-prix-r.html'>Las Vegas Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 20 · São Paulo Grand Prix 2026'><option value='2026-sao-paulo-grand-prix-q.html'>São Paulo Grand Prix 2026 — Classificação</option><option value='2026-sao-paulo-grand-prix-r.html'>São Paulo Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 19 · Mexico City Grand Prix 2026'><option value='2026-mexico-city-grand-prix-q.html'>Mexico City Grand Prix 2026 — Classificação</option><option value='2026-mexico-city-grand-prix-r.html'>Mexico City Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 18 · United States Grand Prix 2026'><option value='2026-united-states-grand-prix-q.html'>United States Grand Prix 2026 — Classificação</option><option value='2026-united-states-grand-prix-r.html'>United States Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 17 · Singapore Grand Prix 2026'><option value='2026-singapore-grand-prix-s.html'>Singapore Grand Prix 2026 — Sprint</option><option value='2026-singapore-grand-prix-q.html'>Singapore Grand Prix 2026 — Classificação</option><option value='2026-singapore-grand-prix-r.html'>Singapore Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 16 · Bahrain Grand Prix 2026'><option value='2026-bahrain-grand-prix-q.html'>Bahrain Grand Prix 2026 — Classificação</option><option value='2026-bahrain-grand-prix-r.html'>Bahrain Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 15 · Azerbaijan Grand Prix 2026'><option value='2026-azerbaijan-grand-prix-q.html'>Azerbaijan Grand Prix 2026 — Classificação</option><option value='2026-azerbaijan-grand-prix-r.html'>Azerbaijan Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 14 · Spanish Grand Prix 2026'><option value='2026-spanish-grand-prix-q.html'>Spanish Grand Prix 2026 — Classificação</option><option value='2026-spanish-grand-prix-r.html'>Spanish Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 13 · Italian Grand Prix 2026'><option value='2026-italian-grand-prix-q.html'>Italian Grand Prix 2026 — Classificação</option><option value='2026-italian-grand-prix-r.html'>Italian Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 12 · Dutch Grand Prix 2026'><option value='2026-dutch-grand-prix-s.html'>Dutch Grand Prix 2026 — Sprint</option><option value='2026-dutch-grand-prix-q.html'>Dutch Grand Prix 2026 — Classificação</option><option value='2026-dutch-grand-prix-r.html'>Dutch Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 11 · Hungarian Grand Prix 2026'><option value='2026-hungarian-grand-prix-q.html'>Hungarian Grand Prix 2026 — Classificação</option><option value='2026-hungarian-grand-prix-r.html'>Hungarian Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 10 · Belgian Grand Prix 2026'><option value='2026-belgian-grand-prix-q.html'>Belgian Grand Prix 2026 — Classificação</option><option value='2026-belgian-grand-prix-r.html'>Belgian Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 9 · British Grand Prix 2026'><option value='2026-british-grand-prix-s.html'>British Grand Prix 2026 — Sprint</option><option value='2026-british-grand-prix-q.html'>British Grand Prix 2026 — Classificação</option><option value='2026-british-grand-prix-r.html'>British Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 8 · Austrian Grand Prix 2026'><option value='2026-austrian-grand-prix-q.html'>Austrian Grand Prix 2026 — Classificação</option><option value='2026-austrian-grand-prix-r.html'>Austrian Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 7 · Barcelona Grand Prix 2026'><option value='2026-barcelona-grand-prix-q.html'>Barcelona Grand Prix 2026 — Classificação</option><option value='2026-barcelona-grand-prix-r.html'>Barcelona Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 6 · Monaco Grand Prix 2026'><option value='2026-monaco-grand-prix-q.html'>Monaco Grand Prix 2026 — Classificação</option><option value='2026-monaco-grand-prix-r.html'>Monaco Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 5 · Canadian Grand Prix 2026'><option value='2026-canadian-grand-prix-s.html'>Canadian Grand Prix 2026 — Sprint</option><option value='2026-canadian-grand-prix-q.html'>Canadian Grand Prix 2026 — Classificação</option><option value='2026-canadian-grand-prix-r.html'>Canadian Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 4 · Miami Grand Prix 2026'><option value='2026-miami-grand-prix-s.html'>Miami Grand Prix 2026 — Sprint</option><option value='2026-miami-grand-prix-q.html'>Miami Grand Prix 2026 — Classificação</option><option value='2026-miami-grand-prix-r.html'>Miami Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 3 · Japanese Grand Prix 2026'><option value='2026-japanese-grand-prix-q.html'>Japanese Grand Prix 2026 — Classificação</option><option value='2026-japanese-grand-prix-r.html'>Japanese Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 2 · Chinese Grand Prix 2026'><option value='2026-chinese-grand-prix-s.html'>Chinese Grand Prix 2026 — Sprint</option><option value='2026-chinese-grand-prix-q.html'>Chinese Grand Prix 2026 — Classificação</option><option value='2026-chinese-grand-prix-r.html'>Chinese Grand Prix 2026 — Corrida</option></optgroup><optgroup label='Etapa 1 · Australian Grand Prix 2026'><option value='2026-australian-grand-prix-q.html'>Australian Grand Prix 2026 — Classificação</option><option value='2026-australian-grand-prix-r.html'>Australian Grand Prix 2026 — Corrida</option></optgroup></select></label></div></header>
+
+<section class="hero driver-hero" style="--team:#4781D7">
+<div class="hero-in champion">
+<div class="champ-photo"><span class='avatar xl' style='--team:#4781D7'><img src='data:image/png;base64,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' alt='HAD'></span></div>
+<div class="champ-text">
+<p class="eyebrow">#6 · Red Bull Racing</p>
+<h1>Isack Hadjar</h1>
+<div class="kpis wide"><div class='kpi'><b>P8</b><span>no campeonato</span></div><div class='kpi'><b>130</b><span>pontos</span></div><div class='kpi'><b>0</b><span>vitórias</span></div><div class='kpi'><b>3</b><span>pódios</span></div><div class='kpi'><b>1</b><span>poles</span></div><div class='kpi'><b>P3</b><span>melhor chegada</span></div><div class='kpi'><b>6.9</b><span>chegada média</span></div><div class='kpi'><b>18/20</b><span>corridas terminadas</span></div></div>
+<p class="hero-actions"><a class="btn ghost" href="pilotos.html">← Todos os pilotos</a></p>
+</div></div></section>
+<main>
+<h2>Largada e chegada em cada etapa</h2>
+<p class="note">Círculo vazio: posição de largada. Círculo cheio: chegada. A linha é
+verde quando ganhou posições e vermelha quando perdeu. ✕ marca uma corrida não
+terminada.</p>
+<svg viewBox='0 0 940 260' role='img' aria-label='Largada e chegada por etapa'><line x1='40' x2='924' y1='14.0' y2='14.0' stroke='#ececf0'/><text class='tick' x='34' y='18.0' text-anchor='end'>P1</text><line x1='40' x2='924' y1='55.1' y2='55.1' stroke='#ececf0'/><text class='tick' x='34' y='59.1' text-anchor='end'>P5</text><line x1='40' x2='924' y1='106.6' y2='106.6' stroke='#ececf0'/><text class='tick' x='34' y='110.6' text-anchor='end'>P10</text><line x1='40' x2='924' y1='158.0' y2='158.0' stroke='#ececf0'/><text class='tick' x='34' y='162.0' text-anchor='end'>P15</text><line x1='40' x2='924' y1='209.4' y2='209.4' stroke='#ececf0'/><text class='tick' x='34' y='213.4' text-anchor='end'>P20</text><text class='tick' x='62.1' y='250' text-anchor='middle'>1</text><circle cx='62.1' cy='34.6' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><text x='62.1' y='226' text-anchor='middle' class='dnf'  data-tip='Etapa 1 · Australian Grand Prix&#10;Largou: P3&#10;Não terminou&#10;0 pontos'>✕</text><text class='tick' x='106.3' y='250' text-anchor='middle'>2</text><line x1='106.3' x2='106.3' y1='96.3' y2='86.0' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='106.3' cy='96.3' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='106.3' cy='86.0' r='6' fill='#4781D7'  data-tip='Etapa 2 · Chinese Grand Prix&#10;Largou: P9&#10;Chegou: P8&#10;4 pontos'/><text class='tick' x='150.5' y='250' text-anchor='middle'>3</text><line x1='150.5' x2='150.5' y1='86.0' y2='127.1' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='150.5' cy='86.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='150.5' cy='127.1' r='6' fill='#4781D7'  data-tip='Etapa 3 · Japanese Grand Prix&#10;Largou: P8&#10;Chegou: P12&#10;0 pontos'/><text class='tick' x='194.7' y='250' text-anchor='middle'>4</text><circle cx='194.7' cy='230.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><text x='194.7' y='226' text-anchor='middle' class='dnf'  data-tip='Etapa 4 · Miami Grand Prix&#10;Largou: P22&#10;Não terminou&#10;0 pontos'>✕</text><text class='tick' x='238.9' y='250' text-anchor='middle'>5</text><line x1='238.9' x2='238.9' y1='75.7' y2='55.1' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='238.9' cy='75.7' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='238.9' cy='55.1' r='6' fill='#4781D7'  data-tip='Etapa 5 · Canadian Grand Prix&#10;Largou: P7&#10;Chegou: P5&#10;10 pontos'/><text class='tick' x='283.1' y='250' text-anchor='middle'>6</text><line x1='283.1' x2='283.1' y1='55.1' y2='34.6' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='283.1' cy='55.1' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='283.1' cy='34.6' r='6' fill='#4781D7'  data-tip='Etapa 6 · Monaco Grand Prix&#10;Largou: P5&#10;Chegou: P3&#10;15 pontos'/><text class='tick' x='327.3' y='250' text-anchor='middle'>7</text><line x1='327.3' x2='327.3' y1='65.4' y2='65.4' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='327.3' cy='65.4' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='327.3' cy='65.4' r='6' fill='#4781D7'  data-tip='Etapa 7 · Barcelona Grand Prix&#10;Largou: P6&#10;Chegou: P6&#10;8 pontos'/><text class='tick' x='371.5' y='250' text-anchor='middle'>8</text><line x1='371.5' x2='371.5' y1='86.0' y2='65.4' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='371.5' cy='86.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='371.5' cy='65.4' r='6' fill='#4781D7'  data-tip='Etapa 8 · Austrian Grand Prix&#10;Largou: P8&#10;Chegou: P6&#10;8 pontos'/><text class='tick' x='415.7' y='250' text-anchor='middle'>9</text><line x1='415.7' x2='415.7' y1='55.1' y2='55.1' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='415.7' cy='55.1' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='415.7' cy='55.1' r='6' fill='#4781D7'  data-tip='Etapa 9 · British Grand Prix&#10;Largou: P5&#10;Chegou: P5&#10;10 pontos'/><text class='tick' x='459.9' y='250' text-anchor='middle'>10</text><line x1='459.9' x2='459.9' y1='219.7' y2='65.4' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='459.9' cy='219.7' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='459.9' cy='65.4' r='6' fill='#4781D7'  data-tip='Etapa 10 · Belgian Grand Prix&#10;Largou: P21&#10;Chegou: P6&#10;8 pontos'/><text class='tick' x='504.1' y='250' text-anchor='middle'>11</text><line x1='504.1' x2='504.1' y1='86.0' y2='65.4' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='504.1' cy='86.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='504.1' cy='65.4' r='6' fill='#4781D7'  data-tip='Etapa 11 · Hungarian Grand Prix&#10;Largou: P8&#10;Chegou: P6&#10;8 pontos'/><text class='tick' x='548.3' y='250' text-anchor='middle'>15</text><line x1='548.3' x2='548.3' y1='44.9' y2='34.6' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='548.3' cy='44.9' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='548.3' cy='34.6' r='6' fill='#4781D7'  data-tip='Etapa 15 · Azerbaijan Grand Prix&#10;Largou: P4&#10;Chegou: P3&#10;15 pontos'/><text class='tick' x='592.5' y='250' text-anchor='middle'>16</text><line x1='592.5' x2='592.5' y1='86.0' y2='55.1' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='592.5' cy='86.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='592.5' cy='55.1' r='6' fill='#4781D7'  data-tip='Etapa 16 · Bahrain Grand Prix&#10;Largou: P8&#10;Chegou: P5&#10;10 pontos'/><text class='tick' x='636.7' y='250' text-anchor='middle'>17</text><line x1='636.7' x2='636.7' y1='230.0' y2='106.6' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='636.7' cy='230.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='636.7' cy='106.6' r='6' fill='#4781D7'  data-tip='Etapa 17 · Singapore Grand Prix&#10;Largou: P22&#10;Chegou: P10&#10;1 pontos'/><text class='tick' x='680.9' y='250' text-anchor='middle'>18</text><line x1='680.9' x2='680.9' y1='34.6' y2='65.4' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='680.9' cy='34.6' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='680.9' cy='65.4' r='6' fill='#4781D7'  data-tip='Etapa 18 · United States Grand Prix&#10;Largou: P3&#10;Chegou: P6&#10;8 pontos'/><text class='tick' x='725.1' y='250' text-anchor='middle'>19</text><line x1='725.1' x2='725.1' y1='75.7' y2='96.3' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='725.1' cy='75.7' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='725.1' cy='96.3' r='6' fill='#4781D7'  data-tip='Etapa 19 · Mexico City Grand Prix&#10;Largou: P7&#10;Chegou: P9&#10;2 pontos'/><text class='tick' x='769.3' y='250' text-anchor='middle'>20</text><line x1='769.3' x2='769.3' y1='55.1' y2='34.6' stroke='#16a34a' stroke-width='2' opacity='.55'/><circle cx='769.3' cy='55.1' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='769.3' cy='34.6' r='6' fill='#4781D7'  data-tip='Etapa 20 · São Paulo Grand Prix&#10;Largou: P5&#10;Chegou: P3&#10;15 pontos'/><text class='tick' x='813.5' y='250' text-anchor='middle'>21</text><line x1='813.5' x2='813.5' y1='44.9' y2='158.0' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='813.5' cy='44.9' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='813.5' cy='158.0' r='6' fill='#4781D7'  data-tip='Etapa 21 · Las Vegas Grand Prix&#10;Largou: P4&#10;Chegou: P15&#10;0 pontos'/><text class='tick' x='857.7' y='250' text-anchor='middle'>22</text><line x1='857.7' x2='857.7' y1='55.1' y2='86.0' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='857.7' cy='55.1' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='857.7' cy='86.0' r='6' fill='#4781D7'  data-tip='Etapa 22 · Qatar Grand Prix&#10;Largou: P5&#10;Chegou: P8&#10;4 pontos'/><text class='tick' x='901.9' y='250' text-anchor='middle'>23</text><line x1='901.9' x2='901.9' y1='14.0' y2='86.0' stroke='#dc2626' stroke-width='2' opacity='.55'/><circle cx='901.9' cy='14.0' r='4.5' fill='#fff' stroke='#9a9aa4' stroke-width='1.6'/><circle class='hoverable' cx='901.9' cy='86.0' r='6' fill='#4781D7'  data-tip='Etapa 23 · Abu Dhabi Grand Prix&#10;Largou: P1&#10;Chegou: P8&#10;4 pontos'/></svg>
+<h2>Pontos acumulados</h2>
+<p class="note">Comparado com o campeão, em cinza.</p>
+<svg class='focusable' viewBox='0 0 940 340' role='img' aria-label='Pontos acumulados por etapa'><line x1='44' x2='870' y1='310.0' y2='310.0' stroke='#ececf0'/><text class='tick' x='38' y='314.0' text-anchor='end'>0</text><line x1='44' x2='870' y1='243.5' y2='243.5' stroke='#ececf0'/><text class='tick' x='38' y='247.5' text-anchor='end'>100</text><line x1='44' x2='870' y1='177.0' y2='177.0' stroke='#ececf0'/><text class='tick' x='38' y='181.0' text-anchor='end'>200</text><line x1='44' x2='870' y1='110.5' y2='110.5' stroke='#ececf0'/><text class='tick' x='38' y='114.5' text-anchor='end'>300</text><line x1='44' x2='870' y1='43.9' y2='43.9' stroke='#ececf0'/><text class='tick' x='38' y='47.9' text-anchor='end'>400</text><text class='tick' x='44.0' y='330' text-anchor='middle'>1</text><text class='tick' x='81.5' y='330' text-anchor='middle'>2</text><text class='tick' x='119.1' y='330' text-anchor='middle'>3</text><text class='tick' x='156.6' y='330' text-anchor='middle'>4</text><text class='tick' x='194.2' y='330' text-anchor='middle'>5</text><text class='tick' x='231.7' y='330' text-anchor='middle'>6</text><text class='tick' x='269.3' y='330' text-anchor='middle'>7</text><text class='tick' x='306.8' y='330' text-anchor='middle'>8</text><text class='tick' x='344.4' y='330' text-anchor='middle'>9</text><text class='tick' x='381.9' y='330' text-anchor='middle'>10</text><text class='tick' x='419.5' y='330' text-anchor='middle'>11</text><text class='tick' x='457.0' y='330' text-anchor='middle'>12</text><text class='tick' x='494.5' y='330' text-anchor='middle'>13</text><text class='tick' x='532.1' y='330' text-anchor='middle'>14</text><text class='tick' x='569.6' y='330' text-anchor='middle'>15</text><text class='tick' x='607.2' y='330' text-anchor='middle'>16</text><text class='tick' x='644.7' y='330' text-anchor='middle'>17</text><text class='tick' x='682.3' y='330' text-anchor='middle'>18</text><text class='tick' x='719.8' y='330' text-anchor='middle'>19</text><text class='tick' x='757.4' y='330' text-anchor='middle'>20</text><text class='tick' x='794.9' y='330' text-anchor='middle'>21</text><text class='tick' x='832.5' y='330' text-anchor='middle'>22</text><text class='tick' x='870.0' y='330' text-anchor='middle'>23</text><path d='M44.0,310.0 L81.5,307.3 L119.1,307.3 L156.6,307.3 L194.2,300.7 L231.7,290.7 L269.3,285.4 L306.8,280.1 L344.4,273.4 L381.9,268.1 L419.5,262.8 L569.6,252.8 L607.2,246.1 L644.7,245.5 L682.3,240.2 L719.8,238.8 L757.4,228.9 L794.9,228.9 L832.5,226.2 L870.0,223.5' fill='none' stroke='#4781D7' stroke-width='2.6' opacity='1' data-d='HAD'/><circle cx='44.0' cy='310.0' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 1 · Australian Grand Prix&#10;0 pontos'/><circle cx='81.5' cy='307.3' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 2 · Chinese Grand Prix&#10;4 pontos'/><circle cx='119.1' cy='307.3' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 3 · Japanese Grand Prix&#10;4 pontos'/><circle cx='156.6' cy='307.3' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 4 · Miami Grand Prix&#10;4 pontos'/><circle cx='194.2' cy='300.7' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 5 · Canadian Grand Prix&#10;14 pontos'/><circle cx='231.7' cy='290.7' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 6 · Monaco Grand Prix&#10;29 pontos'/><circle cx='269.3' cy='285.4' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 7 · Barcelona Grand Prix&#10;37 pontos'/><circle cx='306.8' cy='280.1' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 8 · Austrian Grand Prix&#10;45 pontos'/><circle cx='344.4' cy='273.4' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 9 · British Grand Prix&#10;55 pontos'/><circle cx='381.9' cy='268.1' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 10 · Belgian Grand Prix&#10;63 pontos'/><circle cx='419.5' cy='262.8' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 11 · Hungarian Grand Prix&#10;71 pontos'/><circle cx='569.6' cy='252.8' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 15 · Azerbaijan Grand Prix&#10;86 pontos'/><circle cx='607.2' cy='246.1' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 16 · Bahrain Grand Prix&#10;96 pontos'/><circle cx='644.7' cy='245.5' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 17 · Singapore Grand Prix&#10;97 pontos'/><circle cx='682.3' cy='240.2' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 18 · United States Grand Prix&#10;105 pontos'/><circle cx='719.8' cy='238.8' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 19 · Mexico City Grand Prix&#10;107 pontos'/><circle cx='757.4' cy='228.9' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 20 · São Paulo Grand Prix&#10;122 pontos'/><circle cx='794.9' cy='228.9' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 21 · Las Vegas Grand Prix&#10;122 pontos'/><circle cx='832.5' cy='226.2' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 22 · Qatar Grand Prix&#10;126 pontos'/><circle cx='870.0' cy='223.5' r='7' fill='transparent' data-d='HAD'  data-tip='HAD&#10;Etapa 23 · Abu Dhabi Grand Prix&#10;130 pontos'/><text class='series-label' x='876.0' y='227.5' fill='#4781D7' data-d='HAD'>HAD</text><path d='M44.0,298.0 L81.5,278.7 L119.1,262.1 L156.6,243.5 L194.2,222.9 L231.7,206.2 L269.3,206.2 L306.8,196.3 L344.4,190.9 L381.9,174.3 L419.5,164.3 L457.0,149.0 L494.5,132.4 L532.1,115.8 L569.6,109.1 L607.2,97.1 L644.7,83.8 L682.3,67.2 L719.8,57.2 L757.4,50.6 L794.9,42.6 L832.5,26.0 L870.0,16.0' fill='none' stroke='#c4c4cc' stroke-width='1.6' opacity='.7' data-d='ANT'/><circle cx='44.0' cy='298.0' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 1 · Australian Grand Prix&#10;18 pontos'/><circle cx='81.5' cy='278.7' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 2 · Chinese Grand Prix&#10;47 pontos'/><circle cx='119.1' cy='262.1' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 3 · Japanese Grand Prix&#10;72 pontos'/><circle cx='156.6' cy='243.5' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 4 · Miami Grand Prix&#10;100 pontos'/><circle cx='194.2' cy='222.9' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 5 · Canadian Grand Prix&#10;131 pontos'/><circle cx='231.7' cy='206.2' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 6 · Monaco Grand Prix&#10;156 pontos'/><circle cx='269.3' cy='206.2' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 7 · Barcelona Grand Prix&#10;156 pontos'/><circle cx='306.8' cy='196.3' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 8 · Austrian Grand Prix&#10;171 pontos'/><circle cx='344.4' cy='190.9' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 9 · British Grand Prix&#10;179 pontos'/><circle cx='381.9' cy='174.3' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 10 · Belgian Grand Prix&#10;204 pontos'/><circle cx='419.5' cy='164.3' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 11 · Hungarian Grand Prix&#10;219 pontos'/><circle cx='457.0' cy='149.0' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 12 · Dutch Grand Prix&#10;242 pontos'/><circle cx='494.5' cy='132.4' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 13 · Italian Grand Prix&#10;267 pontos'/><circle cx='532.1' cy='115.8' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 14 · Spanish Grand Prix&#10;292 pontos'/><circle cx='569.6' cy='109.1' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 15 · Azerbaijan Grand Prix&#10;302 pontos'/><circle cx='607.2' cy='97.1' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 16 · Bahrain Grand Prix&#10;320 pontos'/><circle cx='644.7' cy='83.8' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 17 · Singapore Grand Prix&#10;340 pontos'/><circle cx='682.3' cy='67.2' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 18 · United States Grand Prix&#10;365 pontos'/><circle cx='719.8' cy='57.2' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 19 · Mexico City Grand Prix&#10;380 pontos'/><circle cx='757.4' cy='50.6' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 20 · São Paulo Grand Prix&#10;390 pontos'/><circle cx='794.9' cy='42.6' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 21 · Las Vegas Grand Prix&#10;402 pontos'/><circle cx='832.5' cy='26.0' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 22 · Qatar Grand Prix&#10;427 pontos'/><circle cx='870.0' cy='16.0' r='7' fill='transparent' data-d='ANT'  data-tip='ANT&#10;Etapa 23 · Abu Dhabi Grand Prix&#10;442 pontos'/><text class='series-label' x='876.0' y='20.0' fill='#c4c4cc' data-d='ANT'>ANT</text></svg>
+<h2>Contra o companheiro de equipe</h2><div class='duels'><div class='duel'><div class='duel-head'><span class='avatar sm' style='--team:#4781D7'><img src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAF0AAABdCAYAAADHcWrDAAAy7UlEQVR42u29f5RcZ3nn+dHrl8qb4k3lpnPTc9PcKPd0KkpFU6PUajo+HW8fT8fb69Or0SE9PlpWh6MQHcfD0XC8Xh1W6/EQD9tlPIxCTBDEkyjGMAKEEUaA4gjTiI7SMY1oRCMqohCFKItyp9JcmktzXVyKl9KrW/vHrW7JhkwmWUgYO1en1K1W9a9vPff58X2e5/vexD/itYUtm++/5CU5bhJbttwktgixZcuWLVug3+cFed30o/KDpOk10jQlTfv9tN/vv1AB/5ECfeM6Ursm544eycN3UyD9J9B/8JesTE6X9u6evtX27F2u676mNX/8tQJ7yPO8m8cnp694rlPRylFf/8bX1v4J9L//lSuVyrcXR4M7KzvKr4uuNF5XbzR+K1qPfi1JkpLtmhGtlWOt3R6uNO8wSfJqpeQuLyhdDldXmv8E+n/jUkphrX3Ox/ZPT27zR4tHukn8RoS8VeV1EEXRjz/9zAoSgekaojgmSRKi9XjLN+JnXyqkROVUQWF3Vcol8+WvxDX47rV/Av15V6AgMs8F/P6Dd083V9rHoyj6V61mc8vTf9Wm+XST9TgeBNLseVdTS89apBB4Ix7Jeozj6C1ayR9vh+Htge9O7t+7d33x0+e/9E+g33DFz8VbzOyafk2r3X44TpKXWWuRSvGNbz6b3RE5iVYK07seM4XIPi7IQunK19aIk4Q4ToTtmZ9Pkvjle3ZNj3zqwl8+BfSu313wvJvrxenTd982MRvH8WFrbb690iKMIrrdLgBuQaOUQkiJMYZ0ALgQkNp0M3VxChrTtXSvfhelFEBOws3jY+OXape+8PmN73X1ap9qtfriBv2+19z1ysbl5kPe1kCGq23ijiF6tsN3eleRSmGMJekauqYHpEgp0XlFzwIC0sHHsBak4Lu9q0gh0HmN0prmSnvn176+dgaIgP8hAP9hg+56w+4jURyPROsxxloSY+iZHkIIsCnZnw3rFmiVQwpJz2Yew9oUUhBSkJMSSBGA5w0jBdiecaZunfAufvFLp4BrAAv37efYYu3FCfrBu/a/Loyi/z3pJNS+cIkkMXS+1SEVIgP0ec+3KZjvpiAyoL9rLUIIlJQopQagC2wKSkJqLeFqiMqr0pH7Dq6cePLjnwN+5AH/oYE++er7AxW3fz821ln+9HmuAfbaVbQU6JxECUE6sOR+HzYqfs/V6IGP7/ZS+qQgBCkpYvDWURIhBIHvkfQs7pCzhRT51GdrJ7j+pV4coAdBQDxI/6bHStPNS43fBmiurOACRU9THnEpj7iUPAe/oPC0RAGuEviOQqbguw5CCpSAzre/w7Vr1+j1rqKV2nBGaKVwCxrXHcrcUkG7n1pYeLJ6+E1fe1GBfvC+WRbm5wCYGB+7s9O1vybzCtXr4g8Jylt9yoFHuehTGvUpbfWyt4FH4DqURlxKIw6uVpRGXMZKAa5WyJ5BdnvkcgKk5Gvrz2KTLk5eYpF0uwbgx+IwvPSnZ//iMy8q0P/84x/dzB5279796qnp6V/e+8q9FItFlElwc+CPuHiugzPk4Hkevu9TDAKKowHBaJC9XwwYHx9jbGyMyZsrTFRKlEtbGVIS0bOUt7rsmRzDLWjqV9oA+Fv9LcpxL5996hMf+5uq4Rck6LOzsxug5/bu3XtwbGzsZcFokWi1TXKljrAGp6DReYXKK7TWqLxGa43jOLiui+t5eJ6H6/k4joPKKVzHIfA9SkWf8XKR8XKR0qhPkiS0whjH8yiOltJSuXzxg6f+5DSA4zibtcALGvQNK681okIUtu4ubS//tLWW5YU54kYNmWMzv9b5rCiSuRxCiCyFBNIBFyCkJLWWtGeu05FSonISmT2VaD3GpBbH9VCu1/dHSxc+8P73nQYIvICvf/PrL57sZXK84jpD7muCYrEQRxGtZgMTXs4Kn4FVK61QSqNyuSxJHwCeplkxlFOK1BjSNEUMwqe1NnshUgupRSmF6YEz5KC0s0UPuY0PnfzAhzeC+mq4+iICvRI45fGJO3VeF5IkJolj0k6MSG3mXgoaXXDQeY3MSnqEkAMeRqF0ASElpJlPTgd/pWlm+RsZjJQSldeYVKBdj+L2yqX/+o63f3AD9L9q/9WLB/SPnD03FK227ySl4Ay5WGOIrjSAjOhSSmWlfZo1hoQQGZ8iBMgsR7cZKQBS0euZTevumaxSlVlBix5yQTnIvMYfLdWP/tF/2QR9ZWXlxQP67OxsIWyt3ImgoAsOc6dPsXDmNO0oJuoYovU4S/NSiyAr8WVOYZKE1kqLZrNJqx3SWg0JY0PUSejGcWbpAxpgkyIA0ryD1E7qF0v1t77lzR8EqAQBX3rmmRc26AfHKyy1wwHo9w83G/VXq7x+6eJTC5x+5CFyeQWppdlqsXTuEnE3QZCiJGiduZu4E9NqNlk8X2NuYZFWq4XpxKhc5mrCtRDTNah8HjmIpiKnSAxIx93yL3eOLVQfeOCjG5b+9Asd9A3AM9Af0FG7fVeSJPqpxx8Fk+B5HsGIS2mrj+8plICVdgRYikGAFxQxnZhkfQ0JeFplz98W4DoOjqPxhj201kgpkUIipECoPB0D5DTF7eXj1Wr1PMDTzzxDv/+jS/P+wN1L62hVTR84uLdZr7nLZ07SutKidqnF+z/TpGkd9GiFaC1h7fIlhFJUyiXcIYekExOuhjRbbVphRL3+OaJ8QLIeYdeyTETrLK8XZKykEZLYCLCkv1j5n95WrVaffn4K+4IHvd/vb2UkeLdUakcURXLh6Puxros3WqS8c5x48c/Z88q9eEOK9qXP4o14VErFjFdJU5ASExu05xGlmnfP1yjtHMPGq2iZpYeFIReBwPQMxoJJFXrYTX5+W7A8O/tgr1qt/sjzLz9Q0GdnZ0fmjj70gOP5eV1wYEhz2979iLBJMZcwdUsZvwAmbGJ6meWWikWGHCfLYvIapSUkMcGww8zUOBPbA4q+S7CthOv5qLzGWoPt2Yyj7xr8XPJjNOu7Jdz2hocfebxarX77RQN6tVqN7p+cuF0GQeAVSwTFEma1CWtNAt/Ddd1NHry92iYIAiqVcuYyUovKqSyHH3LxPJdSsYg37OIOu+TzerOLZLoJ1hqSxJCstfFch7DVSpdPnR7a/hv/x8lqtbr6ogEd4Oih/X49jG9zPB9SS/v8PDqX9TmFECSdhDCMaF+4QmW8TKlcQeUUPWM2rV3rjCbQ2kE5DjI36Dhbi+0ZTK+HTSGKIjrRGqSCIAi2qF4ceZO8rVp9f/yCB/0YcGrw/htmnHT+XPgqZ8QT8VpIfKWOzkuUygKg6RmaV5p4U3soj7oExRIyJ0niGGssSmtySiGlQEiJVDqrUHsG2zP0ej02WtYpEmEM8YVlvFKJX95RPr8l2Pvwj3oz4wcCeg3YMK37K74zV2vf6Wz1X2K6CaYTobDkB+le0kloRjC9dx9OL8b1A1TBxSYRppsQRWHm2/P6+jfomYFLsdkjHcAuFcXtZfxSGZHa9Cf/9d5HqtXf/cSLIpDeeC8/MNzsLsjilOMHPycFdOMYaS26oEmtpXa5SRLH6NTgOZKclEghSG0PAcTrEUknQTsOMp+HFKxJsD2LJXMv1lp6acbBeFuLWSqpZCR//lcPVavVdYD+wiTVY60Xh0+vfoHewhdby0kUzsRx9BPJWojoJai8IlqPmVuskXRCorUQx3EgTWm1mtSW6zjDLu6IT7jaRkmByuWyGZgUbJpZuTG9jJvpZY1rjcXEET95y9ijW37snz22mUm1oNqKXxygD7KYtfvvObAnCkM/ajWRpKicpL0a0WhFNFZjovUO6+vrALgjAX6xSDBaJK8yyiDpJoPBIkFqLdiBhfc2xjMszpCLUhKZE1fUL91+oFqtPrv5M7TiF7Z7Aah4ijC53iI78qZZv1GvT0ZXriBlipCSJDE4BYXrOpRGfSZvHae0rUhpe4nh4eHNgUaV1/S6CRtzLvQGVt4zA4sHhMAZ9lBC8pO/PvPgli0/NndDkfbiqEjDxD7nl509fKTZri+/YqXZKIDF2hSLRWuNN+RQHHGplLahhETJbKzCDix4YxfAGpv1ONIB4NZiU4sxBnIKrRQ/U1Dnedmv3FutVr/zPwIF8AN3L5O1Bd71pWc2fvFvHbpr73TzUv0XeqaLBYyxRHGC7Rni9Zhu2EH2IIliojDEGIO1hl7XIHMShCCXy2FTrgNuLUnSxQqZJj16P/e/7X/1li1b6tet/AjV6tyLB/QNwDeuP3rgkF+r1aZMnKC1IkkMjVYbk1h8x8Uf8UiNRUqBFJJ4tU2r3cb2TNa8LhQQQmaA93qY1GK6BmsMblDa4g57wglKjz2X6PrRBvyHEkj7/RrV6tHMxbztkU7j/OKrorW1nFZZSy614A1pysWA4qiPF/h4oz7uVg932MUPfPKOA4DM5SAFY5Ls0bN0EwM5ieO4SCxO8Vceq1armxsalX6f8MXkXgDiuQU+/dfRwOre8LX7Duy7pdlqb4vXY+LE0B10fJRWxD1DFEdY0wUpSXMSpMzAHlzGmAHohqSb+XWpNLm0hxBiy0//8q+erFarmwsCYbUKKgAbv3hA3wB843r7yVOd+tLi3na7vaVjeggpcB2NoxV6MJ+e2pQBSZ6V/DDoo26AngFuepbUpggpyFuD0A7NYXf0HfbgFZbe+pXr3zWANHzxgA7QD2epPrQwsPYHm/cf2LejtdL+5U6nA4A/nE16uY6DN+LhuB664JDLqWwOZqNJ0cuATjZA7yaQpmglcZQiyWuWlHiZutR6xdIn3n/xcLV6OfNhIRzow3L1xQP6wokWz3Q2b+/+H588falVW3p5atMCQqCVxC1onCEH1/NxR3ycIRcpJKkd5OK9zMJNz5J0EjrRoJByHdxCAZFCw8YsDCuai+Ylh443uukXPvjE5g+xXEXtTbH16osD9Gc6Mf3+AtXqsYx5fOANa8cP3xdfbq/9hhACTILOq2zELieRUmGtwSQxpnvdfyfdbHogWg1BgL/Vwyk42aBRknBqKGTRKD7/fy+naZo4B7++uLhUrX514+ew9Soc7sN89YUPOsCpowt87dvXg9kb3v5YHK+2Xhmutl8attvXB/3TlCSJMUm2ypgkCXEnIYpj2qsR0WqIUpJiMcAdctFaQypomXUOFiE6YeBz4RZ0MGQ6Ymrhz985/3C1en2mbr4KYR8eqr7wQf/at2NmAodGbDasPZk9dPdM3El+LgxDjEkHbsSSJAmma7IGRxTTCiPaqxFxnOA6iuK264DLnCLqxhwdTaivSB4qTHDf6/agVcqfrtkh7ZSCmXfOzp25oULloeqPFDXwQ1302gB8cKVHHrh/ZzsMfzWJY+JOTNK1hHFCuB7TjqIM7LWYuNNBAoHnEIwGuEMOOp91kBKTcGo45uGehSOSI4f24I24TN9Wwe+0+Z2TS9sqQ+WxxWPVuRt7pRuAB/0WcfXICxf05193vXLP7XEnGW+3WkRr4SaJlXSzfqftpWgl8Icdils9/BEP19GoXGbhcWo45cf8R9mDI8DHNX4RJm8pc/zxBeafatJYjDBDZnTqX/3C0FtnZxdv5GSADPBSH6LqCxH04HntDYoqJ48EvvfSKIqIVtuDMblsmcstKIq+SzHwM7CHnMFIdQZ4KA3H/Jj/vB7CA4ojt09w9NgeytsDTp+pcf/jDS5EQC/hq6pGq13baSy7Tr3jncnsbLVRrXJ9tX0D8Jk+NKovANCDPsTV5wPO+Osrt9m62V8qBiRRRBSGyFyWb7sFleXtrnt9cUCqjFvPSZZ1wsNbE957OYZZhyOvmiYoOuiCplZr8ptvq9HNSUhCWG2BcfnSOxr8yenon51uNP9NW959y+zx96y8q1ptPdf/Vf9RrP4HA7oqDbx2dwD491yF4sun9sXnGr9W3pZtZ6ytrSKEROfkoHGdUbUyJ7NRjLwmzktOFtocVBFfPh3BQVh68m5KZQ9rLXvuO8k7nghBA3EbYRLcHWVEaukNuyAFXz1T56laNLq0HL5ievb40OfNf7pAo9r9Hqvf24d/oJz+/x/oqgJHvgpP/J8Z4M9vbFz9zmgYTt7DheRhRoPdSdIgsJIkjujEMTKXzSVmrblsAiAnJVIpWsOaY27E0VYEj7s8tG2K8YkiwajLwmKdU2caLF22oC2YEDnkokYCzHpI2llHKgmegygHpI7DN9rhS5orjVumdrlTwZ+89fKV51t9vYo61se2JiF8148m6Pv7fWr/8d/Bk99rHfv6/W1O6f77Gq8/8rbv1k7untk3+dNBUEGOWBoXanRrn0aob6JVASUECoGwKRaIhyWLZYfDKuIzS8C7XQ6NV5jeNcbu3WPEccLDjy/z0fMJFCwIix72GHJdbNjChG2c0RLS87GdiKtRCEkXBNiOpNkzP6tq8cu/fujRDo9VLwFXN4upU9VNwH+YKebfHfTZPixUqX2fH+jRK/1b6rH3YPtM83D91NGp7/zZf9Z77pmlvNOitSVwXYKdRcZK0+ieQpkEkhhrDLG1LI9L3lKUnE80PKGx8wqShHOrCY9W59Cu5fiTDeYbBmQCWqEKDkprzFoLG0Xo0XKmO3ClzncaNWhGgATXY2IoZl/FYaakf/wuJ9m97zWHJt5bH2/T/uAKz5Ou2gR8sg+t6j8e6HG/z+Ff3/J9OPR+uT2696GTjzx6OOqYsSSO89/588NsnZkF6fDeQ7/NJ6+c4hOdkOWkie/7qB1FWjsdwskS0WSJeRHyaeEizxfRZwrIFZBEXB0JYD0CJfjzix2+3BWAQQxn23cyr7BRm14Uw8hotu7erNMNV6AnoevAqMMDd/iA5eE31vjw45dp5cB3ZHDXtLv37nsfvH364O95Jxuza1ypfuM5v9wG4MEpiE/8w4Je6fc5uGXL89EuxLOz9z34yMLRE2cWxsM185JiqcgzHzqJd/uerKFsEr7xxQX4qoLCfuyKy2fmT/EXK+/nopV8MXUxHUXrvIRzYxBKRM9AGvPt4SL0TDZSV9BQFGBAaI2CbDkgDrFrbcSQD70E2g1MN4ZUwZqGHT6H7ywTrhseeXOd6VcGHH7jFAf33oKSEK4nN82da27990+1/pdj+3nFh9/9Nl2tVuvAc4NUvLEFfwT47j8A6Ef6hL/2XMD71/q3TFzh3cdPL/3m/Lnaj18+16Cyawp6lq9qRbLSZqzQwgnG+Mr504CFlRipNIfGEkod+NxjQ/AxSfxRxdhQkdWuoS8N0iZ0h7dmN3wYgqMp7RJEkw1IJbmmyFp4nRC72iZ1PFKTkK5dyZIo8vAMMOzy0GsrNFct990zw10HJpi4uYQ34tFaCfn1//kIp96/wPKfhYz7PZTkpf6wnizePLNr/4feaU7Ozl6pVqs3IFzNAFczYBs/PNCdpT5mz3MBT671X9VaM+9erjd/8fgTc9SWG1AuMbajjElatBdfC1/6S+57/SxxbLn4yYQD45Ji0sRfreGNruIH36IUGvyOpDLlsX9S8sG2A0mILTggNbTalLY5HLt3N9O3BLy3swQ64tqqA6sxxCHobGBJxm3IKa7mCmAExIr7X1emuZJQKftYaznwwClsN2asUuSdx8+AA/v2jbH3lRWUFCxfbPHwySU+sNgari3Uf+NDS+1dFPebZ//yvZfghuLKNsA5CGbphwO6efS5QeREv78vvhg9ooT9ifmFJf70cgJRQnlinL3bJMXhNqorGauMs+eOPdBLePJci31Bl7IPRaVxHRc3cEg+ElNhjamdEhuUePySgJ4FpaEVsndXwIMHdzO2s4iXdwk6gifTOtiI/rLNFnmlRFgLeYeryoFUwpcSKrtcxsoBv/dki9lXT/Lrdx1n7RM1pndXGKsUKW8vEsUJpy7EPHZkkfN/sczKpZCO40BO8s3ViGdaLe/Z1caMG4zfOnvs07WPv6d6vR319wT8bwf9eb3Gh671x079/tLx6bJbqNUa/IczjSwzEHD3rT77bq8gupYoShi/eRzf9wh8D0fFzJ+NsCpH6RZJeQKcvEAPadIdLp6nkHlNO4KvrEtIEx48MMaBV00RjLhsTHn52sOuhSyHCxBq0p5GSJX1V2WOvgU6BuKEA3eN8TvH6sy/bQ9zZ5b5xPvrzD91CH+rR6MR8r8enufT8y2+uboGjoBtAVTKkJMoLBIDQx5q2MdKGTQXTk5+o+WcgafXb4h0QPhD8OlpxhT2ITdf2ffOE2cXy/smSpw6s8TnUg05RSDa3L1vAievieMYYwzj4+NYC96IRxD41KIW//VUgw+cT5m6DcKe5uSCwxvPOLxjtYjF4YlIMr1Dc/g1k+zeNY7WKhtSshZs1jfVXcX7VhchB6x62Uq7zMbv+mkKX4oY3+WiCw5uzjKza5z5s8scuneKKEpoXI64++FlaMcQOLDVQ7hZYyQnQOYUKjXIuE33U/NcbbS56rqYgjvkl9wd8eV4DtYG7GX4w7D0ClzNlCZmr13d+/CbjhwKu5ay71J9fI5iaQwvXebgHSWmdk5ijCGOYjzXYavnQkqmBaA1YzvKTL98glIlYP6iR2O9CJ5PUPYYq3iUKkXu3l1m38wEpW0+uqDpDUQVUptiBfS6NpOX6iR8VtZh3YdeAYRAppZrPQtRm+nbAx6Zizi4bwemByov8YYd6pcjHjhcgzSBbR5CCPqrDfrrIXalydUowq6uYazFOAEUK1AAPjvPVetsiYfcrcWdk6x/4fTHb4h6gPlBgr4fek9lvcnK3vsbF5b++Z5xjygyPHWuyZ6pgL23B0xsG0dLSdJu0Th5jOLOCrqgcIY9SLMGczdJgGxVfWbXJLtvG2dqYozJWyrMTE8wXinhey4yl2kIGGPo9ezmtK5Ns0cup5BIPmzOAZL+qp9lOamhv27hW3DXayb5yKNLPHh4H+3ViLFKiUajyX33LMFWCUUf1TNc7VlwXSh6UPKh6+EUi7jDLp2mAaW4e8840y+f4C9OnIE1ucWM6h1XL1XOwScHk1XmB2zpA8ABpvceOPC2//e3Rqd37+HRDy3wLDB9u8NkcQxXO5h2i7WzCxBF+DdXkNrF/ZmfwdqsM5R0E+L1GNMzFINgU/nCGWgFmCTB9AxKKaLYZJ9j7GAEw25uXygpcfIOUdTmi4U2tH1kV3Ctl8AVy/jtivL2Eh99osmhe3ez+NQSY2NlHnrbCa40DIz5ZPMGkvRWQ3kGDk0XiUeXWM1FHB2fYPfNHntnihzYVWRqvEhle5GxyQraXuKzl/gxKn7K008+8YMPpP0+3FDqT8wc2Lv8waO/eFqM82ySMn477L9tmsDxED1Dt7OO0BLHc8iP+EjtgFQk3QRjs7acNXbAk2e+WkqRzagjSOIERLZxt3C+Sf1KxNz5Nou1kDDKXrCkk+CPuCiZjdo9SR1iS7qiM7GAKGH/nROMVYq859gye/ZWKG8PWFxc5g9+dwl2eOD7SKkQ1nDt5jp7dxbZt/V2HCv4yNAypx6JcXqK5rolXE+oX4lYrq1ACpOTY8TNGl9OGKF19hQwCKqK75WC+/uA/lxuJX/3ofvvnt49NRImmr+izfR2we6du1G5HKkQyIKLdD20oxFaQ05nk7amh7XZ0FAcx7jDbvYVB0IMMqey5w2s3KYpp842aUc9vILALShsz3DqXMjuW4u4hWwHyXM8Gmt1Wt0W1DRIBWtLKL/IWNnnsQsxadLEdV327z1J6RZN5PhInUcCXGlwLQVVkQRSU7tcZ+l8Co8KLpwLuXC2zeKc5akzEYsfa3LmiZDHugmTOwIuXA41fzVdgz8bSONdHRROP8CKdHal/5rakwt3JqsNTl5OuLa+wF1TuxkrVbBxDMYiC9mqSmozNQuUHlh3D4sl6WSTu+7AsqWUm9x5N0k2hS8T00VJGN/hoSTEHUPcSSj5momx0UxULadwtMasx3wsnIN2EboSIsPTfxlz8LXT7L7FI2y3WVxukiiLEpKvjxTRUkKSQKuJ7bg8owQfqC+w9MYY5gPKdwQcuLPMgQNl9r4qoLhT4m1XXFIJdCwXWsBWJ+VSlNB/6sPXK9UfYMrY7/dHTpxqPPLHc4s/9Yk//vdcEwEzZZ/JsTF834duTC8xIAW99ioitaQdg3A0SaNBp9VCeh5xkqBVpjAqB6NzSimkkHSTLjInabfbnH5yHpPE6DyM7yyBDXGUYWxHQKGgEQhkTiIQxHHM48kiKA8uAcMefCOktMOjsqNIYgRveaDO7OvGOf5ECCMZXSCxsFrnqnJhWTLecbn/wDQH7xljz2RAqejheS7esIPrKPZMVbhrV5l9t5eYKmscxJbP+VJRe+L43yeS/q2gF2dnbz59fOH/aq+04CuL4FXYO1mivL2E6ziY1RDbTeithqQ2s1YbhphOTFyvoYIA8hqTJNl+6A3DoTqvN6e5EIK5+QXiOCExhoWFZYqjPrNvPIIxhvZqhDuUia5JBKZnMT3LUqeBm3b5Rg1wA8Bw5qmQYMRy4nSDmT1FnILlzPvr4GqkyNJOu1InRUPBYfY1k/zb37wNd0jTbIUYY/FH3GzmsqCpX2yg8gqRU7jDLlM3B0xtL6Yn/vj3HqNa/ebfNXX8W0GXs7Nu/djCK79VX84RxxCUmbk5YOzmnciczIDWmhSQWmMHE1pmNcR0E3S5jLEpSZLgDhWyF2VDXTSvsnnz1BJ3EubmF9j/yj14wy7NK01sz1LZUWLvK/awtLRMsRgw5DhIKTNNHiS2m3CqsQhXfPAC0AraLf7sw3Osflkx+/ppFs4sUrskwZUIk2C7EayHpCNFcF1M1zJ9S5GhQp7lepvJW8rMLdRohzHHTi7x2rfVefsDDR5dixgLHFwlsF3z0vfgnOUtGxPD36Hfn/3vanx8f9CdGTAZi/bQ7P1q4fHFvdEn31pguIL2i+yfLrNt2zakEJBTCK2QjoMsaKTrZg/PQw67yIJDt5sgAMcpIBCbWl1KaUzXIKTMxHVaLTzP4/TpecZurrC0tESlUqG10oYUxsYqqEEsGIyZonqSx55cgihACktacKHTgtgy9YoKM9NjvOZNp8EdBgXSJpBEYC2pl92FT69Zxn1JEHjULrU4fmqZ33msyQceb7G80AUlGJ9xmQwUcWzwPAfTiXj/zrkQnvjYhl+vVqvMtPo0jlT/HqCPf3GTvD8++0Dp5GL9wDOfrr2E8hheDvbtnmBkxBuoy2X7nJusQToQLM5JyGWpoRlsymWbc1l2p/IKKQTt1TbGGJaWayilWFhYYmZmmuJogBQCYy2n5+aZnBgn2Opn49RCbIrcJ+sJi0+2+GbOQ4cNbE7Ttxa+bjl4zxSe5/CO352HIY2QBqwhTSKQEjUcYPOFrKBvhSxfaPL6Y3U+c2qdTHZDcuT+ModfO8Fdd1SYvqXI5FhAMKzxPJdD91bEm9/0n47fmC/+bYD/jaBPfmWW1uA2mZyd3b1wpjbzzFITKuOMFwx790yj85put5sBvyHtRyZwtrnz2TWDtNGidX7TtdhBUWR62SjdwuIiURRT3l5CKUkQBMzNzdNqhezePY3jaNrtkOJosKkBlukDWJqNFm8/F0LOQcWtrP0nNERtDt27hziKeN/7lsB1kDkBnQiSNmgP6fqkeU0/J3mmGfLZ97WROxT33VXiyL2T7B532TM9hrGW5pWQ2sUGzVZMsxkhcwKdly978+8dHpmdnX2qWq1uOvTJfn8Tv/9u0G/8BG9m9sDC6bmd3/riSbh5D5NbNdO3jZEkCUvnayRJQv1SgyiKaG8sa3XNpgroxryi1nmkENhetjHnFBziTjZSpwalvzvkULtYZ3FpmfZqG6V1tk09eFFLpSJSyM1YkiQJtQs1zjSAnETEbegl2FRDV3DwnmlqtTpzH22C74EEOu1s8XfIRw55iFwOm1pYarJ7r8dDr5li/54JdF4R+C6tdsTpJ5f4zUeW+fCTER9eDvnQ79d4dL7B7883qDXCXzHuLxX/5Gj19IbFt6p/R/cSVGaIw82uSM7fue++Tz059zLWPgXFaaa3wsTEGHEcZwzgYPkqThKSTszy+SVqF2qUyuWMmegasFBw9OYdoFSmQhpFEe2VNsZaahfrzJ15Kltr7GXPyQ0Wef0Rj/L2Eo7jIMiObsi2pw31epOzrYGvidtgDddyHsWSw747Jpg7s8BnPh2D7yJSA50wW3xyfETBBSHBJKRXmoxPVrj91jI2hfZqxOE/nOPf3jPPxz/YhJyC/ABWR0PJ4a4Jn/ddjrZo7D8/8pFHondXq0s3pNp/Y1D9HtBnvvrFzU5/v98PTp2t3fv5957Ow9OwbYqZ7ToLaDmFN+ziDbv4W30C38d1XfwRH2fIySZshcQMVESVymVuKM1KfWvTbGLXGBYWFlkbDP3LwVENKq9wHIdgq0+lXGZ42N2MHNkpA4bEGJaXG5yLMolBsd7marcHbcH4rQHTk2VOnFigecXCiEb0ksyfYxEFD+kMZ+s2ccS1NOEv8z5pO+T4qSXu+3dLXPjkOowIGFLcNeNz//4K+3cF7Ht5iT07XabGAvaPuVRGFGPez4y+sTp7olrNBpmq1Soz/T6N7wP8c0B3+n2Wbmg+T8/O3nz0nXOvjj53GvgmOGVmxn12lMsDyb7rYpVSClQuE6h0h92MjsWS9kDmsv/r9dKBP3dIuslmqlhvNAm2eviei8XiOg7l0rZNQsz3fXQ+W41BZKKZSTejFU49ucxlo0EpxHqbNOqAFUzvKlEpB9z/yFlsCtJ1sgZ3ZzWjh7WbWToC2nXskAc5zYXLMU/X4+w0lZs1Jx+aJrLQSgSTO3zixFC/HPLoEzWW6i3ql0PmL0S4jvqpX9r600m1Wn3q+tReFaffxzwP+OeA/vz/vPv+2XtPvvP0v4wuD9Rc1nz27h2juK04kGBNB4F0Y408u+Vtz2JtDyEkcZLgFDS5XC4r9YVAa00YhtQbTZaXa7hDDlO3TuBv9Qe0zIDe7Rmi9YRSMcjUjwYimEopbC97wU6dXqIt3UzNtBOStluAYvfLxygVff7g4TmQlpzjZAYSr2Zb2MoBoTLLNwa0S389hE4P5cJDrx/j7jvKxFHCW062+GrHcuJ8iw+/sc7CRyNW6+BWHMq+Q9I1LLTtlihVE0ff9ebordXq8o2YTu6v0aod/T6gP2+uI+n37zh5Nnxw/uzcTd9uNbNqKy2xe6bM9lIx22LuGUwcZ7TrYDHLbnLgmb9POgmO42RB1NgsVcxJlpdrJIlh4pYxKuUyzlAWWNtX2oztLOOPePieh1PQeK5LXuc3A6rMKYxJiKKYh+eafFfqTPvRGq49k03L7Z4Zxx9xePuR01lH0dGkQkIna8oIVRjQ1xa0g7CWaymQV5SdFE2M4zq0QsNCLeOXuJhQ2utz3z1l7r9/nMlyxv+PlRzGfUXJd24KO3Li8NserP3+DQvFM5/7I5ZuMOjroB9+H5ze9OVDD59P39280v7Zvzi3CH/dGEQQj+ldFXaUt0FqiVdatD50CqRADXvYniW1vcx1b6SOXYPrOoO7wOI4GQ2rtMYddjjZnMNai1/IAC5uK26OSjuOgzvsbmY+6UATXeUkcWJoXm7y3jMtUNnuEr0UG3fBwO6ZMRxH8a53nsrkZAsDJjIJrx+GJDXS9SGvs4c19MM24XLM+StwajlmYSmGdbjrDoeHHpxi980+rVYb200QOYnvuYztKBJFMcWtLu0wUVH6E2P73zJ7+j0DVY6lahV1uI8d7D5dB/30DWnivbN3zp1a3h/FMVdWmtBqAB1AMX5rhbFKFuHDizWSVh29Yww56PZsWHo6OLnFWIM37A14GdAFTSfugBC01lucbC/hGEl4sc3FizVsallbixFiIGKsVBZAB+dokGaB1PYs7VaLDz7ZAM9DKIXoJVxtNuEaTO+u4Dqa97zrJKARw4NMJYnAJNkUgRsgXW9zoiDtRKRhG26pQDEAa6BnOPXINJPjReYW6vz2o8s8eNckE7dkgm9z55pM3fILPPjoAu2VkLhj8D3H1a7KP1qtnt7A9OrHr1ME3y9PF7GcfOOVdjiKBBO2MU83gGdhJGLq1hl2VsrY1NKLY4Tn42wNMDZzN5uAk+mgZ+W/g+1li7tOwSGK4yzV7BlskjBVmsDJO4icxB1yaFxusHxuCc/3GRpynqOxjhCbKWOr1eZDJ+rge5lPFxK71oJug/Fbx/A8zWOLJ+EbCuF6CKWzlNFEpDmNUA5CZ1Rz2olgvY1wNGprCdGNuRaFsApTt2a6Mt6Q5ui9u/Fch7hjcLRCpJaFcw0ePNTi7JMxfiWbOqanSkf+8I3n3jyYDq5Wq3CiDyerA9BNHx7MXoVy3B9qPvCm18U98ZN6yCFp1jHtJvjPQgBTlRl2lrdDCmuX6plrGfGxxpAOiqF0oLElpETn89kibtdmgjhS0ukkWdpjoagDdD5r2flbfXzfp1QqUd5RZmjAvQ/GtjIKwZIpZCBorbT54GOLMKSRjoPIKa4i4K+XmZqeIvBd3n3lJDiG1HiQ8yCOB7OR2eiGcEayL7/agCRGjJRIUwHrMddyEuKEJ97b4u57Jliqtwl8l/uPnGL5Ypul85fQCsrbAg6+tsJdB0pURh2KnsYt6FzdvGT4xEPVxzeHU0/eaOkPXnctSXrQT04/ePc1qZRQmm+cm4dSBH5CcWiM3TdPURwdzXzrsJf58sGS7WYTuZcBY3oWnVfZizFI/6xN6W2I5fQ2nm8x1pD2Ml8bd673S5VUma7uIHNJ097mXRSuhrz/xDnIgSw4ICVWabgcEmxzGKuUITTYXMLazpj+iKbfsfRX2xmnn1PPmYHEDSCnM6rAGtJeAvTgWTA5w747xrn7oTmKIw77Zsbw/WHinqB+JSI7+8pSb2a7VMfPtWlFtjj3+JFLb6pWv3BjG/R73MuxDx2+80MPH305K20YCbgqlsH/CkGhwsz23XhDLq2VFo1Gg/VoHVLL6mr7+jGLA20WrRXJeow34m2Cr/OauBNvPlVIidIalZM4Otug1vns3zqvBufaicGJX9ldsnGm3YbG47vmF2G1AwWJ1A5poUA/J/jc2WVKpSFED4ZzHqKQsLojgmICYZt0Netu4Xik65l2pnCDbHApiUGKjBEVQF5y8eMx07sD7rpjDNNNWKpHaK0IXEXgO9kGdysi7mTSKLbbo27EFit+dvQjfzz7+CY3U61y08Gjx1g6fWpjKHT08KOLj37+iWManuaqX4ThRSrOGDPlGRztoLXCH/ExPUu42mZhYSHjYc4tkSQGb8TLjk8YNCgcx8GY7mZQTJKENM2KpHSgob7RRcrlBvIkpJsgb/ryQYvPpllDW0qJsZbGxRrPfDkiHWyCyIKbzUI2WshcjBTZ5t5kME7F8UAZ2tEyGAkmy9XpRIjhAOm4kNrM1eQdEJL+oCDD09RXExr1Jm84VKO4Q1EedTjy2DJLF0P+w4kGHznb5s/OhnxkOeITjZgoD64SP1v6Fz8d/0G1+snNlPFTf/rhzajqV2dfPndibt9XP/2+Qe4eU/aK7Nkxg+u4m2MQrusSRSHr0TpCZhO09VqN4rYinudtpoQbVaoxA1eRkyTdLojscwasQFYM5RVCyM2CayN4Sik3FTGEAGsNqWVwB0haV9qc/1R7kNIahFTIoWGu5UAmETqXZF2rvMNkcZyZ0Uk84/OJlUWwin4H+nkH4XjIvEKYhLR9cTNoSyFIPR9ch6+vhHz+Ugyu4HMXIt633ObLq5ZGs5MNBAwp2KrBdyAP300sTkGl4Bbn3vHgh6rVagfgphtJmUdnZydOLx3Z1YouggfekMu+8X14Q+4m2yeEoLJzjGBrgL/Vxxv2snOLRnyUUrielzWcNyw3zYKo1hmX3jwzjxpyCC/W6KxFIEDYHkpKklYbkVfIfD7rtQ7IeaUGLb5eusmnb1C87XbIxz7ahoJA5CDtxiAVqeuTtCPKow7RWotwLcRaKAZF3IJLGlrcIcUztQjyDqLgIJUm7caka83nLGaIFFLTy86FKKjsoYAhDZ4LwyrLevR1vQOVk5kSk2GLW1A/VfoXQ+0/qFY/9T0p4+/Nzr7WrCZlhWZi+xTl4TL+sEdu0NdM0xSbgj+SCchvEFSO4+KNeIMDRp7beLY9Q9KzgzNFEy4/8oeAJWzU6bSaiIIDUUR47CjxxTq6XIaepfnwEeJ6HbU1QBUyKVjLQDQtzdTvhBAkScyJxxrgSPr5QU7ftaRCYC24CtwhiUkS1sJM2MEb8YjaIa7rUJdtrnY0ac5BJAlpEmcBtNfLDCK1iHzWlxVSIrHI1KJsgsprpMqhRHYUkEBk6VUva+woIYg6BpmClUH+7LHqcSC96QYq8p7mSvv/SU0WsF3HxSk4g9tbbHaFIMVz3U1FUQYCOT2TbUxsvBima9A6G8tITHawVLwWEZ6dz5i9QiGbM8xJVAqym+DcOknSbBLOz+PdNoX2faL5efSOyuCco2xQ1Jjrers2hbnl83Q6FvJqINJj6Scx9Ayt1QgnZ5H0AEu0HuE4Wd69vhbBcEy73AbX4VoX0iSFJEb2ElKlEV4p8+9AmtcZqdY1oBWi4A4OlRQZxdBLkSmonkUbgzYWbEIo0tTXwvvsh//LE9VqNbxpAHjewmPGmJ+sX6pjrSVaC7NJWZWBLjabCTabiB3KhoZsz2agD95qrYk7CUkck9ca0hRrDLqgWQ9DpOPgjo2D1qzXa3CpTulV+4nOzmNTS7fZQmqFs72M9lzi+TmcWyezxvegP7oRcDf8fhK1+PTHW6Al/VxWJAmb0LeZIbQjgxbdzYOpkk6CHwSYjqHkl2DI8My2VpYauyF0Y9IVYKiIHC5CN0EMuchOCPUmuC7Sy/abLDlML8PhamoxBQPFBL0zQd2SPfwd0ZaZ7Z7Y6f78hWq1euGmQbV09YHZ2e2Ny82dl+qXsUBxNKDRbF4/5mbQDDa9lLgLzTDFH9ZAxi5G65kinc4rwrUIay2eN5zpLfYsMpdlHt72MrlC5kOd7WX8ySncIECXK9hOgjs9jXvzOO13P0oyP4+3/y6c0dHMogaqU1LI61VqmhnG4+9bzpoLSiFIEam94exkQxwbSLOZl42zklzPRQnF9LYpZobHcKUiTkO+mV7JFoJVEYGDMAbpaLhQw3wbxJADQy5C9tCewN9u8XfGFCcT1M0hfsVSKiqKnqLoaIoFTWnI3+K+1C++aXb20U33Mjs7+wrTS3fEnZg4iiltLxGG4WCQ02x2fOzAr5+8bBgfddBKsrjU5LceXsLNCXzPYXm5gcxBsNVHDc6qIxXEXYPjFLCD6lIVNHpwRp1yshdBD7uogoM3OYk3vZvCaLCZwdieyXj6TSo5MwjHcbA25LOXDSiJSBMYnN6LkIjBbE0cW6IoxnSiTOvXzeRMPMelHJSZ8CqM5Uq4saYlLmNfLlAlQy9noZNg7BWYAnYr3FsNY1NQvlUQVMAZtfjDmkld5KA3zV53gmlnnGlnjKmhMUrap7Bly88A0f8HkYDWwvRX/Z4AAAAASUVORK5CYII=' alt='HAD'></span><span>vs</span><a href='piloto-ver.html'><span class='avatar sm' style='--team:#4781D7'><img src='data:image/png;base64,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' alt='VER'></span></a><b>Max Verstappen</b></div><div class='duel-row'><span>Classificação</span><span class='duel-track'><i style='width:30%;background:#4781D7'></i></span><b>6 × 14</b></div><div class='duel-row'><span>Corrida</span><span class='duel-track'><i style='width:6%;background:#4781D7'></i></span><b>1 × 15</b></div><p class='note'>Ritmo de corrida: 0.377 s por volta mais lento que VER (mediana).</p></div></div>
+<h2>Etapa por etapa</h2>
+<table class="data"><thead><tr><th>Etapa</th><th>GP</th><th class="num">Largada</th>
+<th class="num">Chegada</th><th class="num">Ganhou / perdeu</th>
+<th class="num">Pontos</th><th class="num">Total</th><th class="num">Campeonato</th>
+</tr></thead><tbody><tr><td class='pos'>1</td><td><a href='2026-australian-grand-prix-r.html'>Australian Grand Prix</a></td><td class='num'>P3</td><td class='num'>NT</td><td class='num'>—</td><td class='num'>0</td><td class='num'>0</td><td class='num'>P11</td></tr><tr><td class='pos'>2</td><td><a href='2026-chinese-grand-prix-r.html'>Chinese Grand Prix</a> <span class='chip'>sprint</span></td><td class='num'>P9</td><td class='num'>P8</td><td class='num'><span class='up'>▲ 1</span></td><td class='num'>4</td><td class='num'>4</td><td class='num'>P10</td></tr><tr><td class='pos'>3</td><td><a href='2026-japanese-grand-prix-r.html'>Japanese Grand Prix</a></td><td class='num'>P8</td><td class='num'>P12</td><td class='num'><span class='down'>▼ 4</span></td><td class='num'>0</td><td class='num'>4</td><td class='num'>P11</td></tr><tr><td class='pos'>4</td><td><a href='2026-miami-grand-prix-r.html'>Miami Grand Prix</a> <span class='chip'>sprint</span></td><td class='num'>P22</td><td class='num'>NT</td><td class='num'>—</td><td class='num'>0</td><td class='num'>4</td><td class='num'>P12</td></tr><tr><td class='pos'>5</td><td><a href='2026-canadian-grand-prix-r.html'>Canadian Grand Prix</a> <span class='chip'>sprint</span></td><td class='num'>P7</td><td class='num'>P5</td><td class='num'><span class='up'>▲ 2</span></td><td class='num'>10</td><td class='num'>14</td><td class='num'>P12</td></tr><tr><td class='pos'>6</td><td><a href='2026-monaco-grand-prix-r.html'>Monaco Grand Prix</a></td><td class='num'>P5</td><td class='num'>P3</td><td class='num'><span class='up'>▲ 2</span></td><td class='num'>15</td><td class='num'>29</td><td class='num'>P8</td></tr><tr><td class='pos'>7</td><td><a href='2026-barcelona-grand-prix-r.html'>Barcelona Grand Prix</a></td><td class='num'>P6</td><td class='num'>P6</td><td class='num'>=</td><td class='num'>8</td><td class='num'>37</td><td class='num'>P8</td></tr><tr><td class='pos'>8</td><td><a href='2026-austrian-grand-prix-r.html'>Austrian Grand Prix</a></td><td class='num'>P8</td><td class='num'>P6</td><td class='num'><span class='up'>▲ 2</span></td><td class='num'>8</td><td class='num'>45</td><td class='num'>P8</td></tr><tr><td class='pos'>9</td><td><a href='2026-british-grand-prix-r.html'>British Grand Prix</a> <span class='chip'>sprint</span></td><td class='num'>P5</td><td class='num'>P5</td><td class='num'>=</td><td class='num'>10</td><td class='num'>55</td><td class='num'>P8</td></tr><tr><td class='pos'>10</td><td><a href='2026-belgian-grand-prix-r.html'>Belgian Grand Prix</a></td><td class='num'>P21</td><td class='num'>P6</td><td class='num'><span class='up'>▲ 15</span></td><td class='num'>8</td><td class='num'>63</td><td class='num'>P8</td></tr><tr><td class='pos'>11</td><td><a href='2026-hungarian-grand-prix-r.html'>Hungarian Grand Prix</a></td><td class='num'>P8</td><td class='num'>P6</td><td class='num'><span class='up'>▲ 2</span></td><td class='num'>8</td><td class='num'>71</td><td class='num'>P8</td></tr><tr><td class='pos'>15</td><td><a href='2026-azerbaijan-grand-prix-r.html'>Azerbaijan Grand Prix</a></td><td class='num'>P4</td><td class='num'>P3</td><td class='num'><span class='up'>▲ 1</span></td><td class='num'>15</td><td class='num'>86</td><td class='num'>P8</td></tr><tr><td class='pos'>16</td><td><a href='2026-bahrain-grand-prix-r.html'>Bahrain Grand Prix</a></td><td class='num'>P8</td><td class='num'>P5</td><td class='num'><span class='up'>▲ 3</span></td><td class='num'>10</td><td class='num'>96</td><td class='num'>P8</td></tr><tr><td class='pos'>17</td><td><a href='2026-singapore-grand-prix-r.html'>Singapore Grand Prix</a> <span class='chip'>sprint</span></td><td class='num'>P22</td><td class='num'>P10</td><td class='num'><span class='up'>▲ 12</span></td><td class='num'>1</td><td class='num'>97</td><td class='num'>P8</td></tr><tr><td class='pos'>18</td><td><a href='2026-united-states-grand-prix-r.html'>United States Grand Prix</a></td><td class='num'>P3</td><td class='num'>P6</td><td class='num'><span class='down'>▼ 3</span></td><td class='num'>8</td><td class='num'>105</td><td class='num'>P8</td></tr><tr><td class='pos'>19</td><td><a href='2026-mexico-city-grand-prix-r.html'>Mexico City Grand Prix</a></td><td class='num'>P7</td><td class='num'>P9</td><td class='num'><span class='down'>▼ 2</span></td><td class='num'>2</td><td class='num'>107</td><td class='num'>P8</td></tr><tr><td class='pos'>20</td><td><a href='2026-sao-paulo-grand-prix-r.html'>São Paulo Grand Prix</a></td><td class='num'>P5</td><td class='num'>P3</td><td class='num'><span class='up'>▲ 2</span></td><td class='num'>15</td><td class='num'>122</td><td class='num'>P8</td></tr><tr><td class='pos'>21</td><td><a href='2026-las-vegas-grand-prix-r.html'>Las Vegas Grand Prix</a></td><td class='num'>P4</td><td class='num'>P15</td><td class='num'><span class='down'>▼ 11</span></td><td class='num'>0</td><td class='num'>122</td><td class='num'>P8</td></tr><tr><td class='pos'>22</td><td><a href='2026-qatar-grand-prix-r.html'>Qatar Grand Prix</a></td><td class='num'>P5</td><td class='num'>P8</td><td class='num'><span class='down'>▼ 3</span></td><td class='num'>4</td><td class='num'>126</td><td class='num'>P8</td></tr><tr><td class='pos'>23</td><td><a href='2026-abu-dhabi-grand-prix-r.html'>Abu Dhabi Grand Prix</a></td><td class='num'>P1</td><td class='num'>P8</td><td class='num'><span class='down'>▼ 7</span></td><td class='num'>4</td><td class='num'>130</td><td class='num'>P8</td></tr></tbody></table>
+<h2>Sprints</h2><p class='note'>5 sprints, 0 pontos. Já somados no total da tabela acima.</p><table class='data'><thead><tr><th>Etapa</th><th>GP</th><th class='num'>Largada</th><th class='num'>Chegada</th><th class='num'>Pontos</th></tr></thead><tbody><tr><td class='pos'>2</td><td>Chinese Grand Prix</td><td class='num'>P10</td><td class='num'>P15</td><td class='num'>0</td></tr><tr><td class='pos'>4</td><td>Miami Grand Prix</td><td class='num'>P9</td><td class='num'>P9</td><td class='num'>0</td></tr><tr><td class='pos'>5</td><td>Canadian Grand Prix</td><td class='num'>P8</td><td class='num'>P21</td><td class='num'>0</td></tr><tr><td class='pos'>9</td><td>British Grand Prix</td><td class='num'>P8</td><td class='num'>P9</td><td class='num'>0</td></tr><tr><td class='pos'>17</td><td>Singapore Grand Prix</td><td class='num'>P9</td><td class='num'>Retired</td><td class='num'>0</td></tr></tbody></table>
+<footer>Não oficial. Sem vínculo com a Formula 1. Gerado por f1-live-data-platform a partir da cronometragem. Fotos: Formula 1, uso pessoal.</footer>
+</main>
+<div id="tip" role="tooltip"></div>
+<script id="tooltip">
+(function () {
+  var box = document.getElementById('tip'), lit = null;
+  function clear() {
+    if (!lit) return;
+    lit.svg.classList.remove('focus');
+    lit.items.forEach(function (n) { n.classList.remove('on'); });
+    lit = null;
+  }
+  function focus(el) {
+    var svg = el.closest('svg.focusable'), d = el.getAttribute('data-d');
+    if (!svg || !d) { clear(); return; }
+    if (lit && lit.svg === svg && lit.d === d) return;
+    clear();
+    var items = [];
+    svg.querySelectorAll('[data-d]').forEach(function (n) {
+      if (n.getAttribute('data-d') === d) { n.classList.add('on'); items.push(n); }
+    });
+    svg.classList.add('focus');
+    lit = { svg: svg, d: d, items: items };
+  }
+  function show(event) {
+    var el = event.target.closest ? event.target.closest('[data-tip]') : null;
+    if (!el) { box.style.display = 'none'; clear(); return; }
+    var lines = el.getAttribute('data-tip').split('\n');
+    box.textContent = '';
+    var head = document.createElement('b');
+    head.textContent = lines[0];
+    box.appendChild(head);
+    box.appendChild(document.createTextNode(lines.slice(1).join('\n')));
+    box.style.display = 'block';
+    var x = event.clientX + 14, y = event.clientY + 16;
+    if (x + box.offsetWidth > window.innerWidth - 8)
+      x = event.clientX - box.offsetWidth - 14;
+    if (y + box.offsetHeight > window.innerHeight - 8)
+      y = event.clientY - box.offsetHeight - 12;
+    box.style.left = Math.max(x, 6) + 'px';
+    box.style.top = Math.max(y, 6) + 'px';
+    focus(el);
+  }
+  document.addEventListener('mousemove', show);
+  document.addEventListener('click', show);
+  document.addEventListener('scroll', function () {
+    box.style.display = 'none';
+  }, true);
+})();
+
+(function () {
+  document.documentElement.classList.add('js');
+  var jump = document.getElementById('jump');
+  if (jump) jump.addEventListener('change', function () {
+    if (jump.value) window.location.href = jump.value;
+  });
+  var grid = document.getElementById('grid');
+  if (!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.event-card'));
+  var q = document.getElementById('q'), sort = document.getElementById('sort');
+  var shown = document.getElementById('shown'), none = document.getElementById('none');
+  var filter = 'all';
+  function apply() {
+    var term = (q.value || '').trim().toLowerCase(), count = 0;
+    cards.forEach(function (card) {
+      var ok = (!term || card.getAttribute('data-search').indexOf(term) >= 0) &&
+        (filter === 'all' ||
+         (' ' + card.getAttribute('data-tags') + ' ').indexOf(' ' + filter + ' ') >= 0);
+      card.hidden = !ok;
+      if (ok) count++;
+    });
+    shown.textContent = count + ' de ' + cards.length + ' GPs';
+    none.hidden = count > 0;
+  }
+  function order() {
+    var dir = sort.value === 'asc' ? 1 : -1;
+    cards.slice().sort(function (a, b) {
+      var ra = +a.getAttribute('data-round'), rb = +b.getAttribute('data-round');
+      if (ra !== rb) return (ra - rb) * dir;
+      return a.getAttribute('data-date') < b.getAttribute('data-date') ? -dir : dir;
+    }).forEach(function (card) { grid.appendChild(card); });
+  }
+  q.addEventListener('input', apply);
+  sort.addEventListener('change', order);
+  document.querySelectorAll('.filter').forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.querySelectorAll('.filter').forEach(function (other) {
+        other.classList.toggle('on', other === button);
+      });
+      filter = button.getAttribute('data-filter');
+      apply();
+    });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>
