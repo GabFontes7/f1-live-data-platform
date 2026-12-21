@@ -431,3 +431,124 @@ def test_a_lapped_driver_shows_the_lap_deficit(rendered):
 
 def test_driver_names_are_escaped(page):
     assert "<script>" not in page
+
+
+def test_the_navigation_script_only_moves_what_python_wrote():
+    """Search, filters and sort hide and reorder cards; they build nothing."""
+    for forbidden in ("fetch(", "XMLHttpRequest", "innerHTML", "eval("):
+        assert forbidden not in report.NAV_SCRIPT
+
+
+def test_the_index_has_a_card_per_grand_prix_and_one_script(tmp_path):
+    db_path = two_session_warehouse(tmp_path)
+
+    report.build_site(db_path, tmp_path / "site")
+    index = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+
+    assert index.count("<article class='event-card race-card'") == 1
+    assert index.count("<script") == 1
+    assert "data-filter='sc'" in index and "id='q'" in index
+
+
+def test_an_accented_duplicate_of_a_session_is_linked_once():
+    """'são-paulo' and 'sao-paulo' are the same race: the index shows it once."""
+    def session(slug, label):
+        return {"slug": slug, "kind": "race", "event": "São Paulo Grand Prix",
+                "year": "2026", "label": label, "round": 20, "date": None}
+
+    groups = report.grouped_sessions([
+        session("2026-são-paulo-grand-prix-r", "Corrida"),
+        session("2026-sao-paulo-grand-prix-r", "Corrida"),
+        session("2026-sao-paulo-grand-prix-q", "Classificação"),
+    ])
+
+    assert [item["slug"] for item in groups[0][1]] == [
+        "2026-sao-paulo-grand-prix-q", "2026-sao-paulo-grand-prix-r",
+    ]
+
+
+def test_a_page_no_longer_in_the_warehouse_is_removed(tmp_path):
+    """A forgotten or renamed session must not stay reachable on the site."""
+    db_path = two_session_warehouse(tmp_path)
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "2026-são-paulo-grand-prix-r.html").write_text("old", encoding="utf-8")
+
+    report.build_site(db_path, site)
+
+    assert not (site / "2026-são-paulo-grand-prix-r.html").exists()
+    assert (site / "2026-somewhere-grand-prix-r.html").exists()
+
+
+def test_one_broken_page_does_not_stop_the_site(tmp_path, monkeypatch):
+    db_path = two_session_warehouse(tmp_path)
+    real = report.write_session
+
+    def flaky(connection, slug, output_dir, sessions):
+        if slug.endswith("-q"):
+            raise ValueError("bad data")
+        return real(connection, slug, output_dir, sessions)
+
+    monkeypatch.setattr(report, "write_session", flaky)
+    with pytest.raises(report.SitePartlyBuiltError) as caught:
+        report.build_site(db_path, tmp_path / "site")
+
+    assert "2026-somewhere-grand-prix-q" in str(caught.value)
+    assert (tmp_path / "site" / "2026-somewhere-grand-prix-r.html").exists()
+    assert (tmp_path / "site" / "index.html").exists()
+
+
+def test_without_season_tables_the_front_page_is_the_calendar(tmp_path):
+    """season.py has not run: the site still has a front page and a calendar."""
+    db_path = two_session_warehouse(tmp_path)
+
+    report.build_site(db_path, tmp_path / "site")
+
+    for name in ("index.html", "corridas.html"):
+        page = (tmp_path / "site" / name).read_text(encoding="utf-8")
+        assert "Somewhere Grand Prix 2026" in page
+        assert "href='pilotos.html'" in page
+
+
+def test_a_driver_without_a_photo_gets_a_badge_in_the_team_colour():
+    from f1platform import portal
+
+    info = {"NOR": {"colour": "#ff8000", "number": 4}}
+    html = portal.avatar("NOR", info, {})
+
+    assert "badge" in html and "#ff8000" in html and "<img" not in html
+
+
+def test_with_season_tables_the_front_page_tells_the_season(tmp_path):
+    """Champion on the front page, a page per driver, nothing fetched to test it."""
+    from f1platform import season
+    from tests.test_warehouse import write_event
+
+    db_path = two_session_warehouse(tmp_path)
+    bronze = tmp_path / "bronze"
+    for slug in ("2026-somewhere-grand-prix-r", "2026-somewhere-grand-prix-q"):
+        write_event(bronze, slug, round_number=1, name="Somewhere Grand Prix")
+        warehouse.build(slug, bronze, db_path)
+    season.build(db_path)
+
+    written = report.build_site(db_path, tmp_path / "site")
+    names = {path.name for path in written}
+
+    assert {"index.html", "pilotos.html", "corridas.html", "equipes.html"} <= names
+    teams = (tmp_path / "site" / "equipes.html").read_text(encoding="utf-8")
+    assert "Ritmo das equipes" in teams and "Pneus da temporada" in teams
+    race = (tmp_path / "site" / "2026-somewhere-grand-prix-r.html").read_text(encoding="utf-8")
+    assert "class='weekend'" in race and "Vencedor" in race
+    assert any(name.startswith("piloto-") for name in names)
+    front = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "Campeão mundial" in front
+    assert front.count("<script") == 1
+
+
+def test_the_winners_strip_shows_the_grand_prix_not_the_sprint():
+    """A sprint is session_kind 'race' too, and comes first in the weekend."""
+    from f1platform import portal
+
+    assert portal.is_grand_prix({"slug": "2026-chinese-grand-prix-r"})
+    assert not portal.is_grand_prix({"slug": "2026-chinese-grand-prix-s"})
+    assert not portal.is_grand_prix({"slug": "2026-chinese-grand-prix-q"})

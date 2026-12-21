@@ -196,6 +196,15 @@ def write_bronze(
 
     manifest = {"slug": ref.slug, "year": ref.year, "event": ref.event,
                 "session": ref.session, "tables": {}}
+
+    # A table this load did not bring must not survive from an earlier one:
+    # the warehouse decides what a session has by which files exist.
+    for name in BRONZE_TABLES:
+        stale = session_dir / f"{name}.parquet"
+        if name not in frames and stale.exists():
+            LOGGER.warning("%s is not in this load; removing the old copy", stale.name)
+            stale.unlink()
+
     if event:
         payload = {"slug": ref.slug, "session_code": ref.session.upper(), **event}
         (session_dir / "event.json").write_text(
@@ -210,7 +219,7 @@ def write_bronze(
     for name, frame in frames.items():
         path = session_dir / f"{name}.parquet"
         # Durations and timedeltas survive Parquet badly across engines; store
-        # them as nanoseconds so silver can rebuild them without guessing.
+        # them as seconds so silver can rebuild them without guessing.
         prepared = frame.copy()
         for column in prepared.columns:
             if pd.api.types.is_timedelta64_dtype(prepared[column]):

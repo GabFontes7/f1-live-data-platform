@@ -32,6 +32,14 @@ DEFAULT_DB_PATH = Path("data/warehouse.duckdb")
 DEFAULT_OUTPUT_DIR = Path("reports")
 
 
+class SitePartlyBuiltError(RuntimeError):
+    """Some pages failed; the rest, and the index, were written."""
+
+    def __init__(self, message: str, written: list[Path]):
+        super().__init__(message)
+        self.written = written
+
+
 class SessionNotInWarehouseError(LookupError):
     """The warehouse exists but was never built for this session."""
 
@@ -1693,6 +1701,34 @@ def classification_table(connection: duckdb.DuckDBPyConnection) -> str:
     )
 
 
+# Driver photos (data: URIs) for the session pages, filled by build_site and
+# build_report from the same cache the season pages use. Empty means initials.
+PHOTOS: dict[str, str] = {}
+
+
+def use_photos(db_path: Path, codes: list[str]) -> None:
+    """Load the cached headshots once, before the session pages are written."""
+    from f1platform import portal  # portal builds on this module
+
+    PHOTOS.clear()
+    PHOTOS.update(portal.load_photos(codes, db_path.parent / "bronze",
+                                     db_path.parent / "headshots"))
+
+
+def step_card(code: str, colour: str, place: str, name: str, detail: str) -> str:
+    """One podium place: the photo (or the code), the place, name and team."""
+    if code in PHOTOS:
+        face = (f"<span class='step-face' style='--team:{colour}'>"
+                f"<img src='{PHOTOS[code]}' alt='{esc(code)}'></span>")
+    else:
+        face = (f"<span class='step-face badge' style='--team:{colour}'>"
+                f"{esc(code)}</span>")
+    return (f"<div class='step-card' style='border-top-color:{colour}'>{face}"
+            f"<span class='step-text'><span class='step-pos'>{esc(place)}</span>"
+            f"<span class='card-value'>{esc(name)}</span>"
+            f"<span class='card-label'>{esc(detail)}</span></span></div>")
+
+
 def podium(connection: duckdb.DuckDBPyConnection) -> str:
     rows = connection.execute(
         """
@@ -1702,23 +1738,20 @@ def podium(connection: duckdb.DuckDBPyConnection) -> str:
         """
     ).fetchall()
     colours = team_colours(connection)
-    medals = ("🥇", "🥈", "🥉")
     return "<div class='podium'>" + "".join(
-        f"<div class='step-card' style='border-top-color:"
-        f"{colours.get(code, UNKNOWN_COLOUR)}'><span class='medal'>{medals[index]}"
-        f"</span><span class='card-value'>{esc(name)}</span>"
-        f"<span class='card-label'>{esc(team)}</span></div>"
+        step_card(code, colours.get(code, UNKNOWN_COLOUR), f"{index + 1}º", name, team)
         for index, (_position, code, name, team) in enumerate(rows)
     ) + "</div>"
 
 
 def cards_html(cards: list[tuple[str, str, str]]) -> str:
     """Values may carry markup (a tyre badge), so they arrive escaped."""
+    # The icon stays in the tuples as a hint for whoever reads the code; the
+    # page shows the number and its label, like a timing screen.
     return "<div class='cards'>" + "".join(
-        f"<div class='card'><span class='card-icon'>{icon}</span>"
-        f"<span class='card-value'>{value}</span>"
+        f"<div class='card'><span class='card-value'>{value}</span>"
         f"<span class='card-label'>{esc(label)}</span></div>"
-        for icon, label, value in cards
+        for _icon, label, value in cards
     ) + "</div>"
 
 
@@ -1795,7 +1828,7 @@ def lap_count_note(connection: duckdb.DuckDBPyConnection) -> str:
 # hit a missing table before the filter below could drop the tab.
 TAB_REQUIRES = {"weather": "silver_weather", "control": "silver_race_control"}
 
-HOVER_HINT = "<span class='hint'>🖱️ Passe o mouse para ver os detalhes.</span>"
+HOVER_HINT = "<span class='hint'>Passe o mouse para ver os detalhes.</span>"
 
 
 def incomplete_timing_note(connection: duckdb.DuckDBPyConnection) -> str:
@@ -1834,10 +1867,12 @@ def tab_summary(connection: duckdb.DuckDBPyConnection) -> str:
 {summary_cards(connection)}
 {incomplete_timing_note(connection)}
 <h2>Tempo de volta ao longo da corrida</h2>
-<p class="note">Um ponto por volta, na cor do composto. Ficam de fora voltas
-sob bandeira amarela, voltas deletadas e voltas de entrada ou saída do box:
-nenhuma delas se compara com uma volta limpa. {HOVER_HINT} Parar sobre um ponto
-destaca todas as voltas daquele piloto. {condition_note}</p>
+<p class="note">Um ponto por volta, na cor do composto. {HOVER_HINT}</p>
+<details class="howto"><summary>Como ler este gráfico</summary>
+<p class="note">Ficam de fora voltas sob bandeira amarela, voltas deletadas e
+voltas de entrada ou saída do box: nenhuma delas se compara com uma volta limpa.
+Parar sobre um ponto destaca todas as voltas daquele piloto. {condition_note}</p>
+</details>
 {lap_time_chart(connection)}
 {compound_legend(connection)}
 {lap_count_note(connection)}
@@ -2024,7 +2059,7 @@ def tab_raw(connection: duckdb.DuckDBPyConnection) -> str:
                    round(gap_to_pole_seconds, 3) AS gap_to_pole_s,
                    q1_timed_laps, q2_timed_laps, q3_timed_laps,
                    matches_published
-            FROM gold_qualifying_result ORDER BY qualifying_position
+            FROM gold_qualifying_result ORDER BY qualifying_position NULLS LAST
             """, scroll=False)))
     if has_table(connection, "silver_weather"):
         blocks.append(details("Clima, cada leitura (silver_weather)", table_of(
@@ -2338,12 +2373,8 @@ def qualifying_podium(connection: duckdb.DuckDBPyConnection) -> str:
     colours = team_colours(connection)
     labels = ("Pole", "2º", "3º")
     return "<div class='podium'>" + "".join(
-        f"<div class='step-card' style='border-top-color:"
-        f"{colours.get(code, UNKNOWN_COLOUR)}'><span class='medal'>"
-        f"{'🏆' if index == 0 else '🥈' if index == 1 else '🥉'}</span>"
-        f"<span class='card-value'>{esc(name)}</span>"
-        f"<span class='card-label'>{esc(team)} · {labels[index]} · "
-        f"{fmt_lap(best)}</span></div>"
+        step_card(code, colours.get(code, UNKNOWN_COLOUR), labels[index], name,
+                  f"{team} · {fmt_lap(best)}")
         for index, (code, name, team, best) in enumerate(rows)
     ) + "</div>"
 
@@ -2502,22 +2533,22 @@ ideal que eles somam. A célula roxa é o melhor da coluna. {HOVER_HINT}</p>
 {qualifying_sector_table(connection)}"""
 
 TABS_RACE = (
-    ("summary", "🏁 Resumo", tab_summary),
-    ("race", "📈 Corrida", tab_race),
-    ("pace", "⏱️ Ritmo", tab_pace),
-    ("speed", "🚀 Velocidade", tab_speed),
-    ("weather", "🌦️ Clima", tab_weather),
-    ("control", "🚩 Direção de prova", tab_control),
-    ("raw", "🗂️ Dados brutos", tab_raw),
+    ("summary", "Resumo", tab_summary),
+    ("race", "Corrida", tab_race),
+    ("pace", "Ritmo", tab_pace),
+    ("speed", "Velocidade", tab_speed),
+    ("weather", "Clima", tab_weather),
+    ("control", "Direção de prova", tab_control),
+    ("raw", "Dados brutos", tab_raw),
 )
 
 TABS_QUALIFYING = (
-    ("summary", "🏁 Resumo", tab_qualifying_summary),
-    ("laps", "⏱️ Voltas", tab_qualifying_laps),
-    ("speed", "🚀 Velocidade", tab_speed),
-    ("weather", "🌦️ Clima", tab_weather),
-    ("control", "🚩 Direção de prova", tab_control),
-    ("raw", "🗂️ Dados brutos", tab_raw),
+    ("summary", "Resumo", tab_qualifying_summary),
+    ("laps", "Voltas", tab_qualifying_laps),
+    ("speed", "Velocidade", tab_speed),
+    ("weather", "Clima", tab_weather),
+    ("control", "Direção de prova", tab_control),
+    ("raw", "Dados brutos", tab_raw),
 )
 
 
@@ -2539,11 +2570,11 @@ def build_tabs(connection: duckdb.DuckDBPyConnection) -> list[tuple[str, str, st
 STYLE = """
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 28px 20px 72px; background: #fbfbfa; color: #1a1a19;
+body { margin: 0; background: #f4f4f6; color: #15151e;
        font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", system-ui, sans-serif; }
-main { max-width: 1040px; margin: 0 auto; }
-h1 { font-size: 26px; margin: 0 0 3px; letter-spacing: -0.015em; }
-h2 { font-size: 17px; margin: 34px 0 5px; letter-spacing: -0.01em; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 72px; }
+h1 { font-size: 30px; margin: 0 0 4px; letter-spacing: -0.02em; line-height: 1.15; }
+h2 { font-size: 18px; margin: 36px 0 6px; letter-spacing: -0.01em; }
 p.sub { margin: 0 0 18px; color: #6b6b68; }
 p.story { margin: 3px 0 15px; font-size: 15px; max-width: 86ch;
           color: #33332f; }
@@ -2553,10 +2584,25 @@ p.warn { margin: 3px 0 14px; padding: 11px 13px; background: #fff8e8;
          color: #5c4a12; max-width: 92ch; }
 .hint { color: #1d4ed8; white-space: nowrap; }
 code { background: #f1f1ed; padding: 1px 4px; border-radius: 3px; font-size: 92%; }
-.cards { display: grid; gap: 9px; margin: 4px 0 6px;
-         grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); }
-.card { background: #fff; border: 1px solid #e8e8e4;
-        border-radius: 10px; padding: 11px 13px; }
+.cards { display: grid; gap: 10px; margin: 4px 0 6px;
+         grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card { background: #fff; border: 1px solid #e8e8e4; border-left: 3px solid #15151e;
+        border-radius: 10px; padding: 12px 14px; }
+.card .card-value { font-size: 21px; font-variant-numeric: tabular-nums; }
+.step-card { display: flex; align-items: center; gap: 12px; }
+.step-face { --team: #9a9aa4; display: inline-flex; align-items: flex-end;
+             justify-content: center; overflow: hidden; flex: none; width: 58px;
+             height: 58px; border-radius: 50%; color: #fff; font-weight: 700;
+             background: linear-gradient(160deg, var(--team) 0%, #15151e 130%); }
+.step-face.badge { align-items: center; font-size: 13px; }
+.step-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.step-pos { display: block; font-size: 12px; font-weight: 800; color: #e10600;
+            letter-spacing: .04em; }
+details.howto { margin: -6px 0 12px; }
+details.howto summary { cursor: pointer; color: #55555f; font-size: 13px;
+                        font-weight: 600; width: max-content; }
+details.howto summary:hover { color: #15151e; }
+details.howto p.note { margin-top: 6px; }
 .card-icon { display: block; font-size: 19px; line-height: 1.1; margin-bottom: 3px; }
 .tyre { display: inline-block; min-width: 22px; height: 22px; line-height: 18px;
         border: 2.5px solid #999; border-radius: 50%; text-align: center;
@@ -2572,7 +2618,6 @@ td.best .tyre { border-color: #fff !important; color: #fff !important; }
 .podium { display: flex; flex-wrap: wrap; gap: 9px; margin: 0 0 9px; }
 .step-card { flex: 1 1 200px; background: #fff; border: 1px solid #e8e8e4;
              border-top: 4px solid #999; border-radius: 10px; padding: 11px 14px; }
-.medal { font-size: 22px; float: right; }
 svg { width: 100%; height: auto; background: #fff; border: 1px solid #e8e8e4;
       border-radius: 10px; }
 .tick { font-size: 11px; fill: #85857f; }
@@ -2663,8 +2708,6 @@ details { background: #fff; border: 1px solid #e8e8e4; border-radius: 10px;
           margin: 8px 0; padding: 0 13px; }
 details[open] { padding-bottom: 12px; }
 summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 14px; }
-footer { margin-top: 44px; padding-top: 15px; border-top: 1px solid #e8e8e4;
-         color: #85857f; font-size: 12.5px; }
 .empty { color: #85857f; font-style: italic; }
 #tip { position: fixed; display: none; z-index: 20; pointer-events: none;
        max-width: 430px; padding: 8px 11px; border-radius: 8px;
@@ -2672,37 +2715,207 @@ footer { margin-top: 44px; padding-top: 15px; border-top: 1px solid #e8e8e4;
        white-space: pre-line; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
 #tip b { display: block; font-size: 13px; }
 .tabs > input { position: absolute; opacity: 0; pointer-events: none; }
-nav.sessions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 16px;
-               margin: 0 0 18px; padding: 9px 12px; background: #fff;
-               border: 1px solid #e8e8e4; border-radius: 10px; font-size: 13px; }
-nav.sessions .event { display: inline-flex; align-items: center; gap: 7px; }
-nav.sessions .event b { color: #45453f; font-weight: 650; }
-nav.sessions a { color: #1d4ed8; text-decoration: none; padding: 2px 7px;
-                 border-radius: 999px; background: #f1f4fd; }
-nav.sessions a:hover { background: #e2e8fb; }
-nav.sessions a.current { background: #1a1a19; color: #fff; cursor: default; }
-nav.sessions a.home { background: #f3f3ef; color: #45453f; margin-right: 4px; }
-.event-grid { display: grid; gap: 12px; margin-top: 16px;
-              grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
-.event-card { background: #fff; border: 1px solid #e8e8e4; border-radius: 12px;
-              padding: 6px 16px 14px; }
-.event-card h2 { margin: 12px 0 2px; font-size: 17px; }
-.event-card .when { display: block; color: #85857f; font-size: 12.5px;
-                    margin-bottom: 10px; }
-a.session { display: block; padding: 9px 11px; margin-bottom: 7px;
-            border: 1px solid #ececea; border-radius: 9px; text-decoration: none;
-            color: #1a1a19; }
-a.session:hover { border-color: #1a1a19; background: #fcfcfb; }
-a.session .facts { display: block; color: #6b6b68; font-size: 12.5px;
-                   margin-top: 2px; }
-nav.tabbar { display: flex; flex-wrap: wrap; gap: 3px; margin: 2px 0 20px;
-             border-bottom: 1px solid #e3e3df; }
-nav.tabbar label { padding: 8px 13px; font-size: 13.5px; cursor: pointer;
-                   color: #6b6b68; border-bottom: 2px solid transparent;
-                   margin-bottom: -1px; user-select: none; }
-nav.tabbar label:hover { color: #1a1a19; }
-.panels > section { display: none; }
 """
+
+# The frame around the analysis: top bar, hero, session switcher, tab bar and
+# the season index. Kept apart from STYLE so the charts' rules stay readable.
+LAYOUT_STYLE = """
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0 0 0 0); }
+.js-only { display: none !important; }
+html.js .js-only { display: flex !important; }
+.topbar { position: sticky; top: 0; z-index: 30; background: #15151e;
+          color: #fff; border-bottom: 3px solid #e10600; }
+.topbar-in { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 54px;
+             display: flex; align-items: center; gap: 22px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff;
+         text-decoration: none; font-size: 16px; letter-spacing: .01em; }
+.brand b { font-weight: 700; }
+.brand-mark { width: 26px; height: 14px; background: #e10600;
+              transform: skewX(-24deg); border-radius: 2px;
+              box-shadow: 7px 0 0 -3px #fff; }
+.top-links { display: flex; gap: 4px; margin-right: auto; }
+.top-links a { color: #c9c9d1; text-decoration: none; font-size: 14px;
+               padding: 7px 12px; border-radius: 8px; }
+.top-links a:hover, .top-links a.active { color: #fff; background: #2a2a36; }
+.jump select { background: #2a2a36; color: #fff; border: 1px solid #3a3a48;
+               border-radius: 8px; padding: 7px 10px; font: inherit;
+               font-size: 13.5px; max-width: 300px; cursor: pointer; }
+.hero { background: linear-gradient(135deg, #15151e 0%, #262634 100%);
+        color: #fff; }
+.hero-in { max-width: 1120px; margin: 0 auto; padding: 30px 20px 26px; }
+.hero h1 { color: #fff; }
+.hero .kind { display: inline-block; vertical-align: 5px; margin-left: 6px;
+              font-size: 13px; font-weight: 600; letter-spacing: .04em;
+              text-transform: uppercase; background: #e10600;
+              padding: 3px 10px; border-radius: 999px; }
+.eyebrow { margin: 0 0 6px; color: #ff8a80; font-size: 12.5px;
+           font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.lead { margin: 4px 0 0; color: #b8b8c4; max-width: 70ch; }
+.kpis { display: grid; gap: 10px; margin-top: 22px;
+        grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.kpi { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+       border-radius: 12px; padding: 12px 14px; }
+.kpi b { display: block; font-size: 26px; line-height: 1.1;
+         font-variant-numeric: tabular-nums; }
+.kpi span { color: #b8b8c4; font-size: 12.5px; }
+.weekend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.wk { display: flex; align-items: center; gap: 10px; padding: 8px 14px;
+      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+      border-radius: 12px; }
+.wk-face { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: none;
+           background: #2a2a36; display: inline-flex; align-items: center;
+           justify-content: center; }
+.wk-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.wk-face i { font-style: normal; font-weight: 700; color: #b8b8c4; }
+.wk small { display: block; color: #ff8a80; font-size: 10.5px; font-weight: 600;
+            text-transform: uppercase; letter-spacing: .07em; }
+.wk b { font-size: 15px; }
+.wk em { font-style: normal; color: #b8b8c4; font-size: 12.5px; margin-left: 6px; }
+.wk-badge { margin: 10px 0 0; color: #ffd166; font-size: 13.5px; font-weight: 600; }
+nav.sessions { display: flex; flex-wrap: wrap; align-items: center;
+               justify-content: space-between; gap: 12px; margin-top: 20px; }
+.segmented { display: inline-flex; background: rgba(255,255,255,.08);
+             border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+             padding: 3px; }
+.seg { color: #d6d6de; text-decoration: none; font-size: 14px; padding: 6px 16px;
+       border-radius: 7px; }
+.seg:hover { color: #fff; background: rgba(255,255,255,.08); }
+.seg.current { background: #fff; color: #15151e; font-weight: 650; }
+.stepper { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px;
+       font-weight: 600; text-decoration: none; padding: 7px 14px;
+       border-radius: 9px; background: #e10600; color: #fff;
+       border: 1px solid #e10600; }
+.btn:hover { background: #c00500; }
+.btn.ghost { background: transparent; border-color: rgba(255,255,255,.25);
+             color: #fff; font-weight: 500; }
+.btn.ghost:hover { background: rgba(255,255,255,.08); }
+.btn.disabled { opacity: .35; pointer-events: none; }
+.btn span { max-width: 190px; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; }
+nav.tabbar { position: sticky; top: 57px; z-index: 10; display: flex;
+             flex-wrap: wrap; gap: 4px; margin: 0 0 22px; padding: 6px;
+             background: #fff; border: 1px solid #e4e4ea; border-radius: 12px;
+             box-shadow: 0 2px 10px rgba(21,21,30,.05); }
+nav.tabbar label { padding: 7px 14px; font-size: 14px; cursor: pointer;
+                   color: #55555f; border-radius: 8px; user-select: none; }
+nav.tabbar label:hover { color: #15151e; background: #f1f1f4; }
+.panels > section { display: none; }
+.card, .step-card, .bars, details, .incident, svg, .scroller,
+table.data:not(.scroller table) { border-color: #e4e4ea;
+  box-shadow: 0 1px 3px rgba(21,21,30,.04); }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline;
+                gap: 4px 14px; }
+.section-head h2 { margin-top: 8px; }
+.toolbar { flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0 16px;
+           padding: 10px; background: #fff; border: 1px solid #e4e4ea;
+           border-radius: 12px; }
+.toolbar input, .toolbar select { font: inherit; font-size: 14px;
+  padding: 7px 11px; border: 1px solid #d8d8e0; border-radius: 8px;
+  background: #fff; color: #15151e; }
+.toolbar input { flex: 1 1 220px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter { font: inherit; font-size: 13px; padding: 6px 12px; cursor: pointer;
+          border: 1px solid #d8d8e0; background: #fff; color: #33333d;
+          border-radius: 999px; }
+.filter:hover { border-color: #15151e; }
+.filter.on { background: #15151e; border-color: #15151e; color: #fff; }
+.shown { color: #85858f; font-size: 12.5px; margin-left: auto; }
+.event-grid { display: grid; gap: 14px;
+              grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.event-card { background: #fff; border: 1px solid #e4e4ea; border-radius: 14px;
+              padding: 15px 16px 14px; display: flex; flex-direction: column;
+              box-shadow: 0 1px 3px rgba(21,21,30,.04);
+              transition: box-shadow .15s, transform .15s; }
+.event-card:hover { box-shadow: 0 8px 24px rgba(21,21,30,.10);
+                    transform: translateY(-2px); }
+.event-head { display: flex; align-items: center; justify-content: space-between; }
+.round { font-size: 12px; font-weight: 700; letter-spacing: .05em; color: #fff;
+         background: #15151e; padding: 2px 8px; border-radius: 6px;
+         border-left: 3px solid #e10600; }
+.event-card .when { color: #85858f; font-size: 12.5px;
+                    font-variant-numeric: tabular-nums; }
+.event-card h3 { margin: 10px 0 0; font-size: 18px; letter-spacing: -0.01em; }
+.place { margin: 0 0 10px; color: #6b6b75; font-size: 13px; }
+.people { display: flex; gap: 8px; margin-bottom: 12px; }
+.who { flex: 1; background: #f6f6f8; border-radius: 9px; padding: 6px 10px;
+       position: relative; min-height: 48px; }
+.who .face { position: absolute; right: 6px; bottom: 0; height: 46px; }
+.who small { display: block; color: #85858f; font-size: 11px;
+             text-transform: uppercase; letter-spacing: .05em; }
+.who b { font-size: 15px; }
+.session-links { display: grid; gap: 7px; margin-top: auto; }
+.session-link { display: grid; grid-template-columns: auto 1fr auto;
+                align-items: center; gap: 10px; padding: 9px 11px;
+                border: 1px solid #e4e4ea; border-radius: 10px;
+                text-decoration: none; color: #15151e; }
+.session-link:hover { border-color: #15151e; background: #fafafb; }
+.session-link:hover .go { color: #e10600; transform: translateX(2px); }
+.session-name { font-weight: 650; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { font-size: 11.5px; color: #55555f; background: #f1f1f4;
+        padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.chip.wet { background: #e0f2fe; color: #075985; }
+.chip.sc { background: #fef3c7; color: #78350f; }
+.chip.red { background: #fee2e2; color: #7f1d1d; }
+.go { color: #b0b0ba; transition: transform .15s; }
+.panel { margin-top: 14px; }
+.race-card { position: relative; align-items: center; text-align: center;
+             border-top: 5px solid var(--team); padding: 20px 16px 16px;
+             overflow: hidden; }
+.race-round { position: absolute; top: 10px; left: 12px; font-size: 12px;
+              font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.race-number { position: absolute; top: -4px; right: 10px; font-size: 64px;
+               font-weight: 800; color: var(--team); opacity: .13; line-height: 1; }
+.race-main { display: flex; flex-direction: column; align-items: center;
+             color: inherit; text-decoration: none; }
+.race-main:hover h3 { color: #e10600; }
+.race-face { width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
+             display: inline-flex; align-items: center; justify-content: center;
+             background: linear-gradient(160deg, var(--team) 0%, #15151e 130%);
+             color: #fff; font-weight: 800; font-size: 22px; margin-top: 6px; }
+.race-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.race-card h3 { margin: 12px 0 2px; }
+.race-card .place { margin: 0 0 10px; line-height: 1.45; }
+.race-who { display: flex; gap: 6px; width: 100%; }
+.race-who span { flex: 1; background: #f6f6f8; border-radius: 8px; padding: 5px 0; }
+.race-who small { display: block; color: #85858f; font-size: 10.5px;
+                  text-transform: uppercase; letter-spacing: .05em; }
+.race-who b { font-size: 15px; }
+.race-facts { margin: 10px 0 12px; color: #6b6b75; font-size: 12.5px;
+              min-height: 18px; }
+.session-buttons { display: flex; flex-wrap: wrap; gap: 6px; width: 100%;
+                   margin-top: auto; }
+.session-btn:first-child:nth-last-child(3) ~ .session-btn.primary { flex-basis: 100%; }
+.session-btn { flex: 1; padding: 9px 6px; border-radius: 9px; font-size: 13.5px;
+               font-weight: 650; text-decoration: none; color: #15151e;
+               background: #fff; border: 1.5px solid #15151e;
+               white-space: nowrap; text-align: center;
+               transition: background .12s, color .12s; }
+.session-btn:hover { background: #15151e; color: #fff; }
+.session-btn.primary { background: #e10600; border-color: #e10600; color: #fff; }
+.session-btn.primary:hover { background: #b80500; border-color: #b80500; }
+.event-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e4e4ea;
+         color: #85858f; font-size: 12.5px; }
+@media (max-width: 720px) {
+  .topbar { position: static; }
+  .topbar-in { flex-wrap: wrap; height: auto; padding: 10px 16px 8px; row-gap: 8px; }
+  .brand span { white-space: nowrap; }
+  .top-links { order: 3; width: 100%; margin: 0; overflow-x: auto; }
+  .top-links a { padding: 6px 12px; white-space: nowrap; }
+  .jump { margin-left: auto; }
+  .jump select { max-width: 170px; }
+  h1 { font-size: 24px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  nav.tabbar { top: 0; overflow-x: auto; flex-wrap: nowrap; }
+  nav.tabbar label { white-space: nowrap; }
+}
+"""
+
+
+STYLE += LAYOUT_STYLE
 
 # The page's only script. It reads what Python already wrote into data-tip and
 # data-d; it computes nothing, fetches nothing, and the page is complete --
@@ -2755,13 +2968,66 @@ TOOLTIP_SCRIPT = """
 })();
 """
 
+# Navigation: the jump menu, and the index's search, filters and sort. It only
+# shows, hides and reorders cards Python already wrote; with the script off,
+# every card is on the page and the controls stay hidden.
+NAV_SCRIPT = """
+(function () {
+  document.documentElement.classList.add('js');
+  var jump = document.getElementById('jump');
+  if (jump) jump.addEventListener('change', function () {
+    if (jump.value) window.location.href = jump.value;
+  });
+  var grid = document.getElementById('grid');
+  if (!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.event-card'));
+  var q = document.getElementById('q'), sort = document.getElementById('sort');
+  var shown = document.getElementById('shown'), none = document.getElementById('none');
+  var filter = 'all';
+  function apply() {
+    var term = (q.value || '').trim().toLowerCase(), count = 0;
+    cards.forEach(function (card) {
+      var ok = (!term || card.getAttribute('data-search').indexOf(term) >= 0) &&
+        (filter === 'all' ||
+         (' ' + card.getAttribute('data-tags') + ' ').indexOf(' ' + filter + ' ') >= 0);
+      card.hidden = !ok;
+      if (ok) count++;
+    });
+    shown.textContent = count + ' de ' + cards.length + ' GPs';
+    none.hidden = count > 0;
+  }
+  function order() {
+    var dir = sort.value === 'asc' ? 1 : -1;
+    cards.slice().sort(function (a, b) {
+      var ra = +a.getAttribute('data-round'), rb = +b.getAttribute('data-round');
+      if (ra !== rb) return (ra - rb) * dir;
+      return a.getAttribute('data-date') < b.getAttribute('data-date') ? -dir : dir;
+    }).forEach(function (card) { grid.appendChild(card); });
+  }
+  q.addEventListener('input', apply);
+  sort.addEventListener('change', order);
+  document.querySelectorAll('.filter').forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.querySelectorAll('.filter').forEach(function (other) {
+        other.classList.toggle('on', other === button);
+      });
+      filter = button.getAttribute('data-filter');
+      apply();
+    });
+  });
+  apply();
+})();
+"""
+
+PAGE_SCRIPT = TOOLTIP_SCRIPT + NAV_SCRIPT
+
 
 def tab_css(slugs: list[str]) -> str:
     rules = []
     for slug in slugs:
         rules.append(
             f"#tab-{slug}:checked ~ nav.tabbar label[for='tab-{slug}'] "
-            "{ color:#1a1a19; font-weight:600; border-bottom-color:#1a1a19; }"
+            "{ color:#fff; background:#15151e; }"
         )
         rules.append(
             f"#tab-{slug}:checked ~ .panels > #panel-{slug} {{ display:block; }}"
@@ -2826,7 +3092,12 @@ def event_label(sessions: list[dict]) -> str:
 
 
 def grouped_sessions(sessions: list[dict]) -> list[tuple[str, list[dict]]]:
-    """Events in championship order when known, newest first; then by date."""
+    """Events in championship order when known, newest first; then by date.
+
+    One event holds one session of each kind: when the warehouse carries the
+    same session twice under two slugs (an accented and a plain spelling of
+    the same grand prix), the page links the plain one.
+    """
     groups: dict[str, list[dict]] = {}
     for session in sessions:
         key = f"{session['event']} {session['year']}".strip()
@@ -2841,68 +3112,289 @@ def grouped_sessions(sessions: list[dict]) -> list[tuple[str, list[dict]]]:
             -max(dates).toordinal() if dates else 0,
         )
 
+    def unique(items: list[dict]) -> list[dict]:
+        kept: dict[str, dict] = {}
+        for item in sorted(items, key=lambda item: (not item["slug"].isascii(),
+                                                    item["slug"])):
+            kept.setdefault(item["label"], item)
+        return sorted(kept.values(), key=lambda item: session_rank(item["slug"]))
+
     return [
-        (event_label(items),
-         sorted(items, key=lambda item: session_rank(item["slug"])))
+        (event_label(items), unique(items))
         for _key, items in sorted(groups.items(), key=lambda pair: order(pair[1]))
     ]
 
 
+# Index sections beyond the calendar. Each takes the session list and returns
+# HTML (or "" to stay off the page), so a new season-wide view is one function
+# added here -- the layout around it does not change.
+INDEX_SECTIONS: list = []
+
+
+def brand_bar(sessions: list[dict], current: str | None,
+              page: str | None = None) -> str:
+    """The dark bar on top of every page: the brand, home, and a jump menu.
+
+    The jump menu needs the script; without it the bar still links home and
+    each page still carries plain links to its neighbours.
+    """
+    options = []
+    for event, items in grouped_sessions(sessions):
+        choices = "".join(
+            f"<option value='{esc(item['slug'])}.html'"
+            f"{' selected' if item['slug'] == current else ''}>"
+            f"{esc(event.split(' · ')[-1])} — {esc(item['label'])}</option>"
+            for item in items
+        )
+        options.append(f"<optgroup label='{esc(event)}'>{choices}</optgroup>")
+    jump = ""
+    if len(sessions) > 1:
+        placeholder = "" if current else "<option value=''>Ir para uma sessão…</option>"
+        jump = (
+            "<label class='jump js-only'><span class='sr'>Ir para uma sessão</span>"
+            f"<select id='jump'>{placeholder}{''.join(options)}</select></label>"
+        )
+    page = page or ("corridas" if current else None)
+    links = "".join(
+        f"<a href='{href}'{' class=' + chr(39) + 'active' + chr(39) if key == page else ''}>"
+        f"{label}</a>"
+        for key, href, label in (("temporada", "index.html", "Temporada"),
+                                 ("corridas", "corridas.html", "Corridas"),
+                                 ("pilotos", "pilotos.html", "Pilotos"),
+                                 ("equipes", "equipes.html", "Equipes"))
+    )
+    return (
+        "<header class='topbar'><div class='topbar-in'>"
+        "<a class='brand' href='index.html'><i class='brand-mark'></i>"
+        "<span>F1 <b>Data Platform</b></span></a>"
+        f"<nav class='top-links'>{links}</nav>"
+        f"{jump}</div></header>"
+    )
+
+
 def nav_html(sessions: list[dict], current: str | None) -> str:
-    """The bar that ties the pages together.
+    """The session header: where this page sits in the season.
 
     Links are bare file names, so the folder can be copied, zipped or served
     from anywhere and the links keep working.
     """
     if len(sessions) < 2:
         return ""
-    groups = []
-    for event, items in grouped_sessions(sessions):
-        links = "".join(
-            f"<a class='current'>{esc(item['label'])}</a>"
-            if item["slug"] == current else
-            f"<a href='{esc(item['slug'])}.html'>{esc(item['label'])}</a>"
-            for item in items
-        )
-        groups.append(f"<span class='event'><b>{esc(event)}</b>{links}</span>")
-    home = "<a class='home' href='index.html'>🏠 Todos os GPs</a>"
-    return f"<nav class='sessions'>{home}{''.join(groups)}</nav>"
+    groups = grouped_sessions(sessions)
+    position = next(
+        (index for index, (_event, items) in enumerate(groups)
+         if any(item["slug"] == current for item in items)),
+        None,
+    )
+    if position is None:
+        return ""
+    _event, items = groups[position]
+    switch = "".join(
+        f"<a class='seg current' aria-current='page'>{esc(item['label'])}</a>"
+        if item["slug"] == current else
+        f"<a class='seg' href='{esc(item['slug'])}.html'>{esc(item['label'])}</a>"
+        for item in items
+    )
+
+    def neighbour(index: int, arrow: str, klass: str) -> str:
+        if not 0 <= index < len(groups):
+            return f"<span class='btn ghost disabled {klass}'>{arrow}</span>"
+        name, others = groups[index]
+        same = next((item for item in others
+                     if item["label"] == next(i["label"] for i in items
+                                              if i["slug"] == current)), others[-1])
+        short = name.split(" · ")[-1]
+        return (f"<a class='btn ghost {klass}' href='{esc(same['slug'])}.html' "
+                f"title='{esc(name)}'>{arrow} <span>{esc(short)}</span></a>")
+
+    # groups run newest first, so the previous round is the next index
+    previous = neighbour(position + 1, "←", "prev")
+    following = neighbour(position - 1, "→", "next")
+    return (
+        "<nav class='sessions' aria-label='Sessões deste GP'>"
+        f"<div class='segmented'>{switch}</div>"
+        f"<div class='stepper'>{previous}{following}"
+        "<a class='btn' href='corridas.html'>Todas as corridas</a></div>"
+        "</nav>"
+    )
 
 
-def index_page(sessions: list[dict]) -> str:
-    """The front page: every grand prix in the warehouse, with its sessions."""
-    cards = []
-    for event, items in grouped_sessions(sessions):
-        dates = [item["date"] for item in items if item["date"]]
-        when = (f"<span class='when'>{min(dates):%d/%m/%Y}</span>"
-                if dates else "")
-        lines = []
-        for item in items:
-            facts = []
-            if item["kind"] == "race":
-                if item["winner"]:
-                    facts.append(f"🏆 {item['winner']}")
-                if item["race_laps"]:
-                    facts.append(plural(int(item["race_laps"]), "volta", "voltas"))
-                if item["position_changes"] is not None:
-                    facts.append(
-                        f"{int(item['position_changes'])} trocas de posição")
-            if item["wet_laps"]:
-                facts.append("💦 pista molhada")
-            if item["safety_car_laps"]:
-                facts.append("🚨 safety car")
-            if item["red_flag_laps"]:
-                facts.append("🟥 bandeira vermelha")
-            lines.append(
-                f"<a class='session' href='{esc(item['slug'])}.html'>"
-                f"<b>{esc(item['label'])}</b>"
-                f"<span class='facts'>{esc(' · '.join(facts))}</span></a>"
-            )
-        cards.append(
-            f"<div class='event-card'><h2>{esc(event)}</h2>{when}"
-            f"{''.join(lines)}</div>"
+def session_facts(item: dict) -> list[tuple[str, str]]:
+    """(tag, text) chips for a session card. Tags drive the index filters."""
+    facts = []
+    if item["kind"] == "race":
+        if item["race_laps"]:
+            facts.append(("", plural(int(item["race_laps"]), "volta", "voltas")))
+        if item["position_changes"] is not None:
+            facts.append(("", f"{int(item['position_changes'])} trocas de posição"))
+    if item["wet_laps"]:
+        facts.append(("wet", "Pista molhada"))
+    if item["safety_car_laps"]:
+        facts.append(("sc", "Safety car"))
+    if item["red_flag_laps"]:
+        facts.append(("red", "Bandeira vermelha"))
+    return facts
+
+
+def event_card(event: str, items: list[dict],
+               photos: dict[str, str] | None = None,
+               colours: dict[str, str] | None = None) -> str:
+    """One grand prix: the winner's photo, the facts in one line, and a
+    button per session."""
+    photos, colours = photos or {}, colours or {}
+    first = items[0]
+    dates = sorted(item["date"] for item in items if item["date"])
+    if len(dates) > 1 and dates[0].month != dates[-1].month:
+        when = f"{dates[0]:%d/%m}–{dates[-1]:%d/%m/%Y}"
+    elif len(dates) > 1 and dates[0] != dates[-1]:
+        when = f"{dates[0]:%d}–{dates[-1]:%d/%m/%Y}"
+    else:
+        when = f"{dates[0]:%d/%m/%Y}" if dates else ""
+    place = " · ".join(part for part in (first.get("location"), first.get("country"))
+                       if part)
+    number = int(first["round"]) if first.get("round") else None
+
+    def suffix(item: dict) -> str:
+        return item["slug"].rsplit("-", 1)[-1].lower()
+
+    race = next((item for item in items if suffix(item) == "r"), None)
+    pole = next((item for item in items if suffix(item) == "q"), None)
+    winner = race.get("winner") if race else None
+    colour = colours.get(winner, "#9a9aa4")
+    if winner and winner in photos:
+        face = (f"<span class='race-face' style='--team:{colour}'>"
+                f"<img src='{photos[winner]}' alt='{esc(winner)}'></span>")
+    else:
+        face = (f"<span class='race-face badge' style='--team:{colour}'>"
+                f"{esc(winner or '?')}</span>")
+
+    tags: set[str] = set()
+    for item in [race] if race else items:  # the race's story, not Q's or the sprint's
+        tags.update(tag for tag, _ in session_facts(item) if tag)
+    facts = []
+    if race and race["race_laps"]:
+        facts.append(plural(int(race["race_laps"]), "volta", "voltas"))
+    if race and race["position_changes"] is not None:
+        facts.append(f"{int(race['position_changes'])} trocas de posição")
+    for tag, text in (("wet", "chuva"), ("sc", "safety car"),
+                      ("red", "bandeira vermelha")):
+        if tag in tags:
+            facts.append(text)
+
+    who = []
+    if winner:
+        who.append(f"<span><small>Vencedor</small><b>{esc(winner)}</b></span>")
+    if pole and pole.get("winner"):
+        who.append(f"<span><small>Pole</small><b>{esc(pole['winner'])}</b></span>")
+
+    buttons = "".join(
+        f"<a class='session-btn{' primary' if suffix(item) == 'r' else ''}' "
+        f"href='{esc(item['slug'])}.html'>{esc(item['label'])}</a>"
+        for item in items
+    )
+    search = " ".join(
+        str(part) for part in (
+            first["event"], first.get("country"), first.get("location"),
+            *(item.get("winner") for item in items),
+        ) if part
+    ).lower()
+    order_date = dates[-1].isoformat() if dates else ""
+    main_href = esc((race or items[-1])["slug"]) + ".html"
+    return (
+        f"<article class='event-card race-card' style='--team:{colour}' "
+        f"data-search='{esc(search)}' data-tags='{' '.join(sorted(tags))}' "
+        f"data-round='{number or 0}' data-date='{order_date}'>"
+        f"<span class='race-round'>{f'Etapa {number}' if number else ''}</span>"
+        f"<span class='race-number'>{number or ''}</span>"
+        f"<a class='race-main' href='{main_href}'>{face}"
+        f"<h3>{esc(first['event'])}</h3>"
+        f"<p class='place'>{esc(place)}<br>{esc(when)}</p></a>"
+        f"<div class='race-who'>{''.join(who)}</div>"
+        f"<p class='race-facts'>{esc(' · '.join(facts))}</p>"
+        f"<div class='session-buttons'>{buttons}</div></article>"
+    )
+
+
+def season_header(sessions: list[dict]) -> str:
+    """The numbers the warehouse already holds, counted -- nothing estimated."""
+    groups = grouped_sessions(sessions)
+    kept = [item for _event, items in groups for item in items]
+    # grands prix only: a sprint is session_kind 'race' too
+    races = [item for item in kept if item["slug"].lower().endswith("-r")]
+    winners: dict[str, int] = {}
+    for item in races:
+        if item["winner"]:
+            winners[item["winner"]] = winners.get(item["winner"], 0) + 1
+    years = sorted({item["year"] for item in kept if item["year"]})
+    season = " / ".join(years)
+    kpis = [
+        (str(len(groups)), "GPs analisados"),
+        (str(len(kept)), "sessões (classificação, sprint e corrida)"),
+        (str(len(winners)), "vencedores diferentes"),
+        (str(sum(1 for item in races if item["safety_car_laps"])),
+         "corridas com safety car"),
+        (str(sum(1 for item in races if item["wet_laps"])), "corridas com chuva"),
+    ]
+    tiles = "".join(
+        f"<div class='kpi'><b>{esc(value)}</b><span>{esc(label)}</span></div>"
+        for value, label in kpis
+    )
+    ranking = ""
+    if winners:
+        top = max(winners.values())
+        rows = "".join(
+            f"<div class='bar-row'><span class='bar-label'>{esc(code)}</span>"
+            f"<span class='bar-track'><i style='width:{count / top * 100:.0f}%;"
+            f"background:#e10600'></i></span>"
+            f"<span class='bar-value'>{plural(count, 'vitória', 'vitórias')}</span></div>"
+            for code, count in sorted(winners.items(), key=lambda pair: (-pair[1], pair[0]))
         )
-    body = f"<div class='event-grid'>{''.join(cards)}</div>"
+        ranking = (f"<section class='panel'><h2>Vitórias na temporada</h2>"
+                   f"<div class='bars'>{rows}</div></section>")
+    return (
+        "<section class='hero'><div class='hero-in'>"
+        f"<p class='eyebrow'>Temporada {esc(season)} · encerrada</p>"
+        "<h1>Corridas da temporada</h1>"
+        "<p class='lead'>Cada página é construída a partir da cronometragem bruta, "
+        "com um comando. Nenhum número é estimado: tudo sai do warehouse.</p>"
+        f"<div class='kpis'>{tiles}</div></div></section>",
+        ranking,
+    )
+
+
+FILTERS = (
+    ("all", "Todas"),
+    ("sc", "Safety car"),
+    ("wet", "Pista molhada"),
+    ("red", "Bandeira vermelha"),
+)
+
+
+def index_page(sessions: list[dict], photos: dict[str, str] | None = None,
+               colours: dict[str, str] | None = None) -> str:
+    """Every grand prix in the warehouse, with its sessions: corridas.html.
+
+    It is also the front page while the season tables are not built.
+    """
+    hero, _ranking = season_header(sessions)
+    cards = "".join(event_card(event, items, photos, colours)
+                    for event, items in grouped_sessions(sessions))
+    chips = "".join(
+        f"<button type='button' class='filter{' on' if key == 'all' else ''}' "
+        f"data-filter='{key}'>{esc(label)}</button>"
+        for key, label in FILTERS
+    )
+    toolbar = (
+        "<div class='toolbar js-only'>"
+        "<input type='search' id='q' placeholder='Buscar GP, país ou piloto…' "
+        "aria-label='Buscar'>"
+        f"<div class='filters' role='group' aria-label='Filtrar'>{chips}</div>"
+        "<select id='sort' aria-label='Ordenar'>"
+        "<option value='desc'>Mais recentes primeiro</option>"
+        "<option value='asc'>Ordem do calendário</option></select>"
+        "<span id='shown' class='shown'></span></div>"
+    )
+    extra = "".join(section(sessions) for section in INDEX_SECTIONS)
     return f"""<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2911,15 +3403,23 @@ def index_page(sessions: list[dict]) -> str:
 <title>F1 — análises por sessão</title>
 <style>{STYLE}</style>
 </head>
-<body>
+<body class="index">
+{brand_bar(sessions, None, "corridas")}
+{hero}
 <main>
-<h1>Fórmula 1 — análise por sessão</h1>
-<p class="sub">Cada página é construída a partir da cronometragem bruta, com um
-comando. Escolha uma sessão.</p>
-{body}
+<section id="calendario">
+<div class="section-head"><h2>Calendário</h2>
+<p class="note">Escolha um GP e abra a classificação ou a corrida.</p></div>
+{toolbar}
+<div class="event-grid" id="grid">{cards}</div>
+<p class="empty" id="none" hidden>Nenhum GP com esse filtro.</p>
+</section>
+{extra}
 <footer>Não oficial. Sem vínculo com a Formula 1. Gerado por
 f1-live-data-platform.</footer>
 </main>
+<div id="tip" role="tooltip"></div>
+<script id="tooltip">{PAGE_SCRIPT}</script>
 </body>
 </html>
 """
@@ -2935,6 +3435,78 @@ def session_title(slug: str) -> str:
     return slug.replace("-", " ").title()
 
 
+def session_hero(slug: str, sessions: list[dict]) -> str:
+    """Event name, round, place and date over the page, from the warehouse."""
+    item = next((item for item in sessions if item["slug"] == slug), None)
+    if item is None:
+        return (f"<h1>{esc(session_title(slug))}</h1>"
+                "<p class='lead'>Construído a partir da cronometragem bruta. "
+                "Todo número desta página sai do warehouse.</p>")
+    eyebrow = " · ".join(part for part in (
+        f"Etapa {int(item['round'])}" if item.get("round") else "",
+        item.get("location"), item.get("country"),
+        f"{item['date']:%d/%m/%Y}" if item.get("date") else "",
+    ) if part)
+    return (
+        f"<p class='eyebrow'>{esc(eyebrow)}</p>"
+        f"<h1>{esc(item['event'])} {esc(item['year'])} "
+        f"<span class='kind'>{esc(item['label'])}</span></h1>"
+        "<p class='lead'>Construído a partir da cronometragem bruta. "
+        "Todo número desta página sai do warehouse.</p>"
+    )
+
+
+def weekend_summary(connection: duckdb.DuckDBPyConnection, slug: str,
+                    sessions: list[dict]) -> str:
+    """The weekend's headline before the charts: pole, sprint, winner and,
+    on the race page, the fastest lap and who led the most laps."""
+    item = next((item for item in sessions if item["slug"] == slug), None)
+    if item is None:
+        return ""
+    weekend = sorted(
+        (other for other in sessions
+         if other["event"] == item["event"] and other["year"] == item["year"]),
+        key=lambda other: session_rank(other["slug"]))
+
+    def winner_of(code: str) -> str | None:
+        found = next((other for other in weekend
+                      if other["slug"].rsplit("-", 1)[-1].lower() == code), None)
+        return found["winner"] if found else None
+
+    facts = [("Pole", winner_of("q"), None), ("Sprint", winner_of("s"), None),
+             ("Vencedor", winner_of("r"), None)]
+    is_race = slug.rsplit("-", 1)[-1].lower() == "r"
+    fastest = None
+    if is_race:
+        row = connection.execute(
+            "SELECT driver_code, lap_time_seconds FROM gold_fastest_lap").fetchone()
+        if row:
+            fastest = row[0]
+            facts.append(("Volta mais rápida", row[0], fmt_lap(row[1])))
+        led = connection.execute(
+            "SELECT driver_code, count(*) FROM silver_laps WHERE position = 1 "
+            "GROUP BY driver_code ORDER BY 2 DESC, 1 LIMIT 1").fetchone()
+        if led:
+            facts.append(("Mais voltas na frente", led[0], plural(int(led[1]), "volta", "voltas")))
+    tiles = []
+    for label, code, detail in facts:
+        if not code:
+            continue
+        face = (f"<span class='wk-face'><img src='{PHOTOS[code]}' alt=''></span>"
+                if code in PHOTOS else "")
+        extra = f"<em>{esc(detail)}</em>" if detail else ""
+        tiles.append(f"<div class='wk'>{face}"
+                     f"<span><small>{esc(label)}</small><b>{esc(code)}</b>{extra}</span></div>")
+    if not tiles:
+        return ""
+    pole, winner = winner_of("q"), winner_of("r")
+    badge = ""
+    if is_race and winner and winner == pole == fastest:
+        badge = (f"<p class='wk-badge'>Hat-trick de {esc(winner)}: pole, vitória e "
+                 "volta mais rápida</p>")
+    return f"<div class='weekend'>{''.join(tiles)}</div>{badge}"
+
+
 def render(
     connection: duckdb.DuckDBPyConnection,
     slug: str,
@@ -2943,6 +3515,7 @@ def render(
     tabs = build_tabs(connection)
     slugs = [tab[0] for tab in tabs]
     title = session_title(slug)
+    sessions = sessions or []
 
     radios = "".join(
         f"<input type='radio' name='tab' id='tab-{tab_slug}'"
@@ -2967,19 +3540,21 @@ def render(
 <style>{STYLE}
 {tab_css(slugs)}</style>
 </head>
-<body>
+<body class="session">
+{brand_bar(sessions, slug)}
+<section class="hero"><div class="hero-in">
+{session_hero(slug, sessions)}
+{weekend_summary(connection, slug, sessions)}
+{nav_html(sessions, slug)}
+</div></section>
 <main>
-<h1>{esc(title)}</h1>
-<p class="sub">Construído a partir da cronometragem bruta. Todo número desta
-página sai do warehouse.</p>
-{nav_html(sessions or [], slug)}
 <div class="tabs">{radios}<nav class="tabbar">{bar}</nav>
 <div class="panels">{panels}</div></div>
 <footer>Não oficial. Sem vínculo com a Formula 1. Gerado por
 f1-live-data-platform. Arquivo único: abre sem internet.</footer>
 </main>
 <div id="tip" role="tooltip"></div>
-<script id="tooltip">{TOOLTIP_SCRIPT}</script>
+<script id="tooltip">{PAGE_SCRIPT}</script>
 </body>
 </html>
 """
@@ -3003,6 +3578,17 @@ def write_session(
     return output_path
 
 
+def session_drivers(connection: duckdb.DuckDBPyConnection) -> list[str]:
+    """Every driver code in the warehouse, for the photo cache."""
+    try:
+        rows = connection.execute(
+            "SELECT DISTINCT driver_code FROM silver_results WHERE driver_code IS NOT NULL"
+        ).fetchall()
+    except duckdb.Error:
+        return []
+    return [row[0] for row in rows]
+
+
 def open_warehouse(db_path: Path) -> duckdb.DuckDBPyConnection:
     if not db_path.exists():
         raise FileNotFoundError(f"{db_path} is missing -- run f1-build first")
@@ -3017,6 +3603,7 @@ def build_report(
     """One session's page, carrying links to every other session."""
     connection = open_warehouse(db_path)
     try:
+        use_photos(db_path, session_drivers(connection))
         return write_session(
             connection, session_slug, output_dir, stored_sessions(connection)
         )
@@ -3034,19 +3621,54 @@ def build_site(
     an ingest away from being on it -- nothing is edited by hand.
     """
     connection = open_warehouse(db_path)
+    written, failed = [], []
     try:
         sessions = stored_sessions(connection)
-        written = [
-            write_session(connection, session["slug"], output_dir, sessions)
-            for session in sessions
-        ]
+        use_photos(db_path, session_drivers(connection))
+        for session in sessions:
+            try:
+                written.append(
+                    write_session(connection, session["slug"], output_dir, sessions)
+                )
+            except Exception as error:  # noqa: BLE001 - one bad page, not the site
+                LOGGER.error("%s failed: %s", session["slug"], error)
+                failed.append(session["slug"])
     finally:
         connection.close()
 
     output_dir.mkdir(parents=True, exist_ok=True)
+    from f1platform import portal  # the season pages build on this module
+
+    season_pages = portal.build_portal(db_path, output_dir, sessions)
+    calendar = output_dir / "corridas.html"
+    if calendar not in season_pages:
+        calendar.write_text(index_page(sessions), encoding="utf-8")
     index = output_dir / "index.html"
-    index.write_text(index_page(sessions), encoding="utf-8")
+    if index not in season_pages:
+        index.write_text(index_page(sessions), encoding="utf-8")
+    written = [path for path in season_pages if path != index] + written
+    remove_orphans(output_dir, {s["slug"] for s in sessions}
+                   | {path.stem for path in season_pages} | {"corridas"})
+    if failed:
+        raise SitePartlyBuiltError(
+            "pages not written: " + ", ".join(failed), [index, *written]
+        )
     return [index, *written]
+
+
+def remove_orphans(output_dir: Path, slugs: set[str]) -> list[Path]:
+    """Delete pages of sessions the warehouse no longer holds.
+
+    A forgotten or renamed session would otherwise stay on the site, reachable
+    by its old link and contradicting the index.
+    """
+    removed = []
+    for page in output_dir.glob("*.html"):
+        if page.name != "index.html" and page.stem not in slugs:
+            page.unlink()
+            removed.append(page)
+            LOGGER.info("removed %s: no longer in the warehouse", page.name)
+    return removed
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -3078,6 +3700,11 @@ def main(argv: list[str] | None = None) -> int:
             paths = build_site(args.db, args.output_dir)
         else:
             paths = [build_report(args.session, args.db, args.output_dir)]
+    except SitePartlyBuiltError as error:
+        for path in error.written:
+            LOGGER.info("written %s (%.0f KB)", path, path.stat().st_size / 1024)
+        LOGGER.error("%s", error)
+        return 1
     except (FileNotFoundError, SessionNotInWarehouseError) as error:
         LOGGER.error("%s", error)
         return 1

@@ -23,10 +23,13 @@ from __future__ import annotations
 
 import argparse
 import logging
+import re
 import sys
 from pathlib import Path
 
 import duckdb
+
+from f1platform import season
 
 LOGGER = logging.getLogger("f1platform.warehouse")
 
@@ -980,8 +983,38 @@ def build(
             ]
         stage(connection, GOLD_SESSION_PROFILE)
 
-        drop_session(connection, catalog, session_slug)
-        for table in (
+        # One transaction: a build that fails half-way must leave the session
+        # as it was, not with some tables replaced and the rest deleted.
+        connection.begin()
+        try:
+            _replace_session(
+                connection, catalog, session_slug,
+                [*qualifying_tables, *loaded_optional],
+            )
+        except BaseException:
+            connection.rollback()
+            raise
+        connection.commit()
+
+        sessions = connection.execute(
+            f'SELECT count(DISTINCT session_slug) FROM "{catalog}".main.silver_laps'
+        ).fetchone()[0]
+        LOGGER.info("warehouse now holds %s session(s)", sessions)
+    finally:
+        connection.close()
+
+    return db_path
+
+
+def _replace_session(
+    connection: duckdb.DuckDBPyConnection,
+    catalog: str,
+    session_slug: str,
+    extra_tables: list[str],
+) -> None:
+    """Swap one session's stored rows for the staged ones."""
+    drop_session(connection, catalog, session_slug)
+    for table in (
             "silver_results",
             "silver_laps",
             "gold_race_classification",
@@ -992,20 +1025,77 @@ def build(
             "gold_session_profile",
             "gold_position_changes",
             "gold_teammate_delta",
-            *qualifying_tables,
-            *loaded_optional,
-        ):
-            rows = merge(connection, catalog, table, session_slug)
-            LOGGER.info("%s: %s rows", table, f"{rows:,}")
+            *extra_tables,
+    ):
+        rows = merge(connection, catalog, table, session_slug)
+        LOGGER.info("%s: %s rows", table, f"{rows:,}")
 
-        sessions = connection.execute(
-            f'SELECT count(DISTINCT session_slug) FROM "{catalog}".main.silver_laps'
-        ).fetchone()[0]
-        LOGGER.info("warehouse now holds %s session(s)", sessions)
-    finally:
-        connection.close()
 
-    return db_path
+# A bronze folder named by an older slug rule ("são-paulo") is a stale copy of
+# one that is named by the current rule; rebuilding it would bring the
+# duplicate back.
+SLUG_SHAPE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def bronze_sessions(bronze_dir: Path) -> list[str]:
+    """Every session folder in the bronze layer that can be built."""
+    slugs = []
+    for folder in sorted(p for p in bronze_dir.iterdir() if p.is_dir()):
+        if not (folder / "results.parquet").exists():
+            continue
+        if not SLUG_SHAPE.match(folder.name):
+            LOGGER.warning(
+                "%s is named by an old slug rule; skipping it (delete the folder)",
+                folder.name,
+            )
+            continue
+        slugs.append(folder.name)
+    return slugs
+
+
+def rebuild_all(
+    bronze_dir: Path = DEFAULT_BRONZE_DIR,
+    db_path: Path = DEFAULT_DB_PATH,
+) -> tuple[list[str], list[tuple[str, str]]]:
+    """Rebuild the whole warehouse from the bronze layer, from scratch.
+
+    Bronze is the source; the warehouse is disposable. The new file is built
+    beside the old one and only replaces it once it holds something, so a run
+    that fails leaves the previous warehouse in place. Season tables are
+    rebuilt at the end, since a fresh file has none.
+    """
+    if not bronze_dir.is_dir():
+        raise FileNotFoundError(f"{bronze_dir} is missing -- run f1-ingest first")
+    slugs = bronze_sessions(bronze_dir)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    scratch = db_path.with_name(db_path.stem + ".rebuild.duckdb")
+    for leftover in (scratch, scratch.with_name(scratch.name + ".wal")):
+        leftover.unlink(missing_ok=True)
+
+    built, failed = [], []
+    for slug in slugs:
+        try:
+            build(slug, bronze_dir, scratch)
+            built.append(slug)
+        except Exception as error:  # noqa: BLE001 - one bad session, not the run
+            LOGGER.error("%s failed: %s", slug, error)
+            failed.append((slug, str(error)))
+
+    if not built:
+        scratch.unlink(missing_ok=True)
+        raise FileNotFoundError(f"no session in {bronze_dir} could be built")
+
+    try:
+        season.build(scratch)
+    except ValueError as error:
+        # The sessions are rebuilt either way; f1-season can be rerun alone.
+        LOGGER.warning("season tables not built: %s", error)
+
+    scratch.replace(db_path)
+    LOGGER.info("rebuilt %d session(s) into %s", len(built), db_path)
+    for slug, reason in failed:
+        LOGGER.warning("skipped %s: %s", slug, reason)
+    return built, failed
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1019,6 +1109,11 @@ def build_parser() -> argparse.ArgumentParser:
     group.add_argument(
         "--list", action="store_true", help="list the sessions the warehouse holds"
     )
+    group.add_argument(
+        "--all",
+        action="store_true",
+        help="recreate the warehouse from every bronze session, then the season",
+    )
     parser.add_argument("--bronze-dir", type=Path, default=DEFAULT_BRONZE_DIR)
     parser.add_argument("--db", type=Path, default=DEFAULT_DB_PATH)
     return parser
@@ -1031,6 +1126,13 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)-7s %(message)s",
         datefmt="%H:%M:%S",
     )
+    if args.all:
+        try:
+            _, failed = rebuild_all(args.bronze_dir, args.db)
+        except FileNotFoundError as error:
+            LOGGER.error("%s", error)
+            return 1
+        return 1 if failed else 0
     try:
         if args.list:
             sessions = stored_sessions(args.db)

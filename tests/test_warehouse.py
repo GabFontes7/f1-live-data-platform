@@ -577,3 +577,76 @@ def test_a_driver_without_a_teammate_is_absent(pace):
     ).fetchone()[0]
 
     assert rows == 0, "no teammate means no comparison, not a null one"
+
+
+# --- a build is all or nothing, and the whole warehouse can be rebuilt -------
+
+
+def test_a_failed_build_leaves_the_session_as_it_was(tmp_path, monkeypatch):
+    """Half a rebuild is worse than none: the old rows must survive."""
+    bronze = write_bronze(tmp_path / "bronze", make_results(), make_laps())
+    db_path = tmp_path / "warehouse.duckdb"
+    warehouse.build(SESSION, bronze, db_path)
+    with duckdb.connect(str(db_path), read_only=True) as connection:
+        before = connection.execute("SELECT count(*) FROM silver_laps").fetchone()[0]
+
+    real_merge = warehouse.merge
+    calls = []
+
+    def failing_merge(connection, catalog, table, slug):
+        calls.append(table)
+        if len(calls) == 3:
+            raise RuntimeError("disk full")
+        return real_merge(connection, catalog, table, slug)
+
+    monkeypatch.setattr(warehouse, "merge", failing_merge)
+    with pytest.raises(RuntimeError):
+        warehouse.build(SESSION, bronze, db_path)
+
+    with duckdb.connect(str(db_path), read_only=True) as connection:
+        after = connection.execute("SELECT count(*) FROM silver_laps").fetchone()[0]
+        results = connection.execute("SELECT count(*) FROM silver_results").fetchone()[0]
+    assert after == before
+    assert results > 0
+
+
+def test_rebuild_all_recreates_the_warehouse_from_bronze(tmp_path):
+    bronze = write_bronze(tmp_path / "bronze", make_results(), make_laps())
+    stale = bronze / "2026-são-paulo-grand-prix-r"
+    stale.mkdir()
+    make_results().to_parquet(stale / "results.parquet", index=False)
+    make_laps().to_parquet(stale / "laps.parquet", index=False)
+    db_path = tmp_path / "warehouse.duckdb"
+    with duckdb.connect(str(db_path)) as connection:
+        connection.execute("CREATE TABLE leftover AS SELECT 1 AS x")
+
+    built, failed = warehouse.rebuild_all(bronze, db_path)
+
+    assert built == [SESSION]
+    assert failed == []
+    with duckdb.connect(str(db_path), read_only=True) as connection:
+        tables = {row[0] for row in connection.execute("SHOW TABLES").fetchall()}
+        slugs = connection.execute(
+            "SELECT DISTINCT session_slug FROM silver_laps"
+        ).fetchall()
+    assert "leftover" not in tables, "the file is recreated, not patched"
+    assert slugs == [(SESSION,)], "an old-rule slug folder is not rebuilt"
+    assert not (tmp_path / "warehouse.rebuild.duckdb").exists()
+
+
+def test_build_all_needs_no_session_and_refuses_forget(tmp_path):
+    args = warehouse.build_parser().parse_args(["--all"])
+    assert args.all and args.session is None
+    with pytest.raises(SystemExit):  # --all and --forget are exclusive
+        warehouse.build_parser().parse_args(["--all", "--forget", "2026-x-r"])
+
+
+def test_season_says_why_when_no_session_knows_its_round(tmp_path):
+    from f1platform import season
+
+    bronze = write_bronze(tmp_path / "bronze", make_results(), make_laps())
+    db_path = tmp_path / "warehouse.duckdb"
+    warehouse.build(SESSION, bronze, db_path)
+
+    with pytest.raises(ValueError, match="event.json"):
+        season.build(db_path)

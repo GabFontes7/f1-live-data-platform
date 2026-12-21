@@ -283,3 +283,19 @@ def test_main_exits_non_zero_on_an_empty_session(monkeypatch):
     )
 
     assert code == 1, "an empty ingest must not look like success to CI"
+
+
+def test_a_table_missing_from_a_reload_does_not_survive_from_the_last(tmp_path):
+    """The warehouse reads whatever files exist, so an old one would lie."""
+    ref = ing.SessionRef(2026, "Sao Paulo Grand Prix", "R")
+    results = pd.DataFrame({"Abbreviation": ["FST"]})
+    weather = pd.DataFrame({"AirTemp": [25.0]})
+    session_dir = ing.write_bronze(
+        ref, {"results": results, "weather_data": weather}, tmp_path
+    )
+    assert (session_dir / "weather_data.parquet").exists()
+
+    ing.write_bronze(ref, {"results": results}, tmp_path)
+
+    assert not (session_dir / "weather_data.parquet").exists()
+    assert (session_dir / "results.parquet").exists()
