@@ -104,6 +104,24 @@ penalties applied after the flag, both unclassified drivers, and the fastest lap
 It runs against the committed fixture in CI and against your own ingested copy
 when you have one.
 
+### The season portal
+
+`f1-site` turns the same warehouse into an interactive portal of the whole
+season, in Portuguese: every round with a lap-by-lap replay, every driver and
+team, and a forecast for 2027.
+
+```bash
+f1-site                       # reads data/warehouse.duckdb, writes site/
+f1-site --output-dir portal   # another folder
+f1-site --sem-previsao        # skips the forecast and keeps the previous one
+```
+
+Open `site/index.html` with a double click. It is a folder rather than a single
+file, but it still needs no server, no network and no library. The command
+refuses a folder holding files it did not write, and exits with 1 if any page
+could not be built. See
+[ADR 0007](docs/adr/0007-the-season-portal-is-a-folder-with-scripts.md).
+
 ### Authentication
 
 The live timing feed requires a free Formula 1 account. Create one at

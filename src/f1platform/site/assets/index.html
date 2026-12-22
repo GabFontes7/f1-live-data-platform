@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a09">
+<meta name="description" content="A temporada 2026 da Fórmula 1 em dados: corridas, pilotos, equipes e a previsão para 2027.">
+<title>F1 em dados</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%230b0a09'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M4 22C16 22 20 8 30 6' stroke='%231fe3c2' stroke-width='3'/%3E%3Cpath d='M4 24C18 24 22 17 30 16' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M4 26h26' stroke='%23ff2a3c' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a>
+<header class="topo">
+  <a class="marca" href="#temporada" aria-label="F1 em dados, início">
+    <svg viewBox="0 0 34 20" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M1 15C16 15 20 3 33 2" stroke="currentColor" stroke-width="3"/><path d="M1 17C18 17 22 11 33 10" stroke="#f1f4f8" stroke-width="2"/><path d="M1 18.8h32" stroke="#868c93" stroke-width="1.6"/></svg>
+    F1 em dados
+  </a>
+  <nav class="nav" aria-label="Principal">
+    <a href="#temporada" data-nav="temporada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 18c8 0 11-11 18-13M3 20c9 0 12-6 18-7"/></svg>Temporada</a>
+    <a href="#corridas" data-nav="corridas corrida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h14v10H5M12 4v10M5 9h14"/></svg>Corridas</a>
+    <a href="#pilotos" data-nav="pilotos piloto ano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 18v-5a8 8 0 0 1 16 0v5zM20 12h-8.5v3.5H20"/></svg>Pilotos</a>
+    <a href="#equipes" data-nav="equipes equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h2m5 0h6m5 0h2v-3l-7-2-3-3H9l-2 4-5 1zM6.5 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm11 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>Equipes</a>
+    <a href="#previsao" data-nav="previsao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 19c5 0 7-6 9-8M12 11l9-7M12 11l9 0M12 11l9 7" /></svg><span class="longo">Previsão 2027</span><span class="curto">Previsão</span></a>
+  </nav>
+  <button class="buscar" type="button" data-busca aria-haspopup="dialog" aria-label="Buscar corrida, piloto ou equipe"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><span>Buscar</span><kbd>/</kbd></button>
+</header>
+<main id="conteudo" tabindex="-1"><noscript><p class="miolo">Este portal precisa de JavaScript para desenhar os dados.</p></noscript></main>
+<footer class="rodape"><p>Projeto pessoal, não oficial, sem vínculo com a Formula 1.</p><p>Dados: FastF1. Traçados das pistas: f1-circuits, licença MIT.</p><p id="atualizado"></p></footer>
+<script src="js/core.js"></script>
+<script src="js/trails.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/replay.js"></script>
+<script src="data/base.js"></script>
+<script src="js/pages/temporada.js"></script>
+<script src="js/pages/corridas.js"></script>
+<script src="js/pages/corrida.js"></script>
+<script src="js/pages/pilotos.js"></script>
+<script src="js/pages/piloto.js"></script>
+<script src="js/pages/ano.js"></script>
+<script src="js/pages/equipes.js"></script>
+<script src="js/pages/previsao.js"></script>
+<script>F1.start();</script>
+</body>
+</html>

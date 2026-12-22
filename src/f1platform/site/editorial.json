@@ -1,0 +1,185 @@
+{
+  "capitulos": [
+    {
+      "titulo": "A Mercedes sai na frente",
+      "etapas": [
+        1,
+        2
+      ],
+      "texto": "O regulamento novo começou com duas dobradinhas da Mercedes: Russell venceu na Austrália, Antonelli na China. Em duas etapas a equipe somou 98 pontos, contra 67 da Ferrari. Nenhum dos dois carros da McLaren largou na corrida de Xangai."
+    },
+    {
+      "titulo": "Cinco seguidas de Antonelli",
+      "etapas": [
+        3,
+        6
+      ],
+      "texto": "Antonelli venceu no Japão, em Miami, no Canadá e em Mônaco e, com a China, fechou cinco vitórias seguidas. Russell abandonou na liderança no Canadá. Depois de Mônaco o italiano tinha 156 pontos, 66 a mais que Hamilton."
+    },
+    {
+      "titulo": "Hamilton e Leclerc quebram a série",
+      "etapas": [
+        7,
+        9
+      ],
+      "texto": "Hamilton venceu em Barcelona e encerrou a série de vitórias da Mercedes. Russell ganhou na Áustria e Leclerc na Inglaterra. Antonelli somou só 23 pontos em três etapas e a vantagem dele caiu para 25, a menor desde Miami."
+    },
+    {
+      "titulo": "A vez da McLaren",
+      "etapas": [
+        10,
+        12
+      ],
+      "texto": "Antonelli respondeu na Bélgica, mas a McLaren foi a mais rápida nas classificações da Hungria e da Holanda. Norris fez a pole e venceu nas duas. Antonelli foi 3º e 2º e saiu de Zandvoort com 59 pontos de folga."
+    },
+    {
+      "titulo": "Do 19º lugar à folga na tabela",
+      "etapas": [
+        13,
+        15
+      ],
+      "texto": "Antonelli largou em 19º e venceu em Monza, depois ganhou também em Madri. Russell liderou todas as voltas em Baku e bateu Verstappen por 0,196 s. A vantagem de Antonelli para o companheiro foi a 66 pontos."
+    },
+    {
+      "titulo": "A Red Bull acorda",
+      "etapas": [
+        16,
+        18
+      ],
+      "texto": "A Red Bull foi a mais rápida na classificação e na corrida nas etapas do Bahrein e de Singapura, e Verstappen venceu as duas largando da pole. Antonelli ganhou em Austin e chegou ao México podendo ser campeão."
+    },
+    {
+      "titulo": "Os dois títulos",
+      "etapas": [
+        19,
+        20
+      ],
+      "texto": "No México, o 3º lugar bastou: com 380 pontos contra 261 de Verstappen e quatro etapas pela frente, Antonelli foi campeão. Em São Paulo, Norris venceu e a Mercedes garantiu o título de construtores, 142 pontos à frente da Ferrari."
+    },
+    {
+      "titulo": "Decidido por um ponto",
+      "etapas": [
+        21,
+        23
+      ],
+      "texto": "Verstappen venceu em Las Vegas e Abu Dhabi e terminou vice com 341 pontos; Antonelli ganhou no Catar e fechou com 442. Red Bull e McLaren chegaram empatadas à última etapa, e a Red Bull ficou em 3º por 485 a 484."
+    }
+  ],
+  "gps": {
+    "australian": {
+      "manchete": "Russell abre 2026 com vitória e dobradinha da Mercedes",
+      "momento": "Com o safety car virtual na volta 12, Russell e Antonelli pararam e as Ferrari ficaram na pista. Leclerc parou na 25 e Hamilton na 28, e Russell retomou a ponta para não perder mais.",
+      "volta": 12
+    },
+    "chinese": {
+      "manchete": "Antonelli vence pela primeira vez no ano; McLaren não larga com nenhum carro",
+      "momento": "Hamilton pulou de 3º para a ponta na largada, mas Antonelli o passou na volta 2. Os líderes trocaram pneus sob safety car na 10, e Antonelli seguiu na frente até o fim.",
+      "volta": 2
+    },
+    "japanese": {
+      "manchete": "Safety car na hora certa dá a Antonelli a vitória no Japão",
+      "momento": "Piastri parou na volta 18 e Russell na 21. O safety car entrou na 22, com Antonelli na ponta e ainda sem parar: ele trocou pneus sem perder a liderança e venceu com 13,7 s de folga.",
+      "volta": 22
+    },
+    "miami": {
+      "manchete": "Antonelli vence Norris nos boxes em Miami",
+      "momento": "Antonelli estava 2,1 s atrás de Norris e parou na volta 26, uma antes do rival. Saiu à frente quando Norris voltou dos boxes, passou Verstappen na 29 e venceu por 3,3 s.",
+      "volta": 26
+    },
+    "canadian": {
+      "manchete": "Russell abandona na liderança e Antonelli herda a vitória",
+      "momento": "Russell e Antonelli trocaram a ponta em pista nas voltas 6, 22 e 25. Russell liderava quando abandonou na 30, e Antonelli venceu com 10,8 s sobre Hamilton.",
+      "volta": 30
+    },
+    "monaco": {
+      "manchete": "Antonelli lidera as 78 voltas em Mônaco e vence a quinta seguida",
+      "momento": "A folga de 26,5 s da volta 56 sumiu com o safety car e a bandeira vermelha na 68. Na relargada parada da 70, Antonelli segurou Hamilton e venceu por 6,3 s.",
+      "volta": 70
+    },
+    "barcelona": {
+      "manchete": "Hamilton vence e encerra a série de vitórias da Mercedes",
+      "momento": "Hamilton liderava com 22,7 s na volta 40, ainda com uma parada a fazer. O safety car virtual entrou na 41, ele parou na hora e voltou na ponta. Antonelli, em 2º, abandonou na 62.",
+      "volta": 41
+    },
+    "austrian": {
+      "manchete": "Russell segura Verstappen e vence na Áustria por 1,6 s",
+      "momento": "Russell parou na volta 43, Verstappen na 49 e Antonelli na 51. De volta à ponta na 52 com 12 s de folga, Russell viu Verstappen, com pneus mais novos, chegar a 1,6 s na bandeirada.",
+      "volta": 52
+    },
+    "british": {
+      "manchete": "Leclerc vence em Silverstone com chegada sob safety car",
+      "momento": "Antonelli liderava, parou na volta 35 e devolveu a ponta a Leclerc. Duas paradas extras, na 41 e na 43, o tiraram da briga. O safety car da 48 ficou até a última volta.",
+      "volta": 36
+    },
+    "belgian": {
+      "manchete": "Antonelli passa Leclerc na pista e vence em Spa",
+      "momento": "Russell abandonou na primeira volta após toque com Hamilton. Leclerc liderava desde a 23 quando Antonelli o passou em pista na volta 34. No fim, a diferença foi de 2 s.",
+      "volta": 34
+    },
+    "hungarian": {
+      "manchete": "Norris vence a primeira da McLaren no ano",
+      "momento": "Antonelli assumiu a ponta na volta 41, após as paradas de Norris e Verstappen. Norris o passou em pista na 46 e abriu 15,1 s. Piastri abandonou na 56, quando era 2º.",
+      "volta": 46
+    },
+    "dutch": {
+      "manchete": "Norris vence em Zandvoort e emenda a segunda seguida",
+      "momento": "Norris parou na volta 47 e caiu para 3º. Com pneus mais novos, passou Hamilton e Antonelli e voltou à ponta na 54, uma volta antes do safety car virtual. Venceu por 11,5 s.",
+      "volta": 54
+    },
+    "italian": {
+      "manchete": "Do 19º lugar à vitória: a corrida de Antonelli em Monza",
+      "momento": "Russell trocou os pneus na bandeira vermelha da volta 3 e foi com eles até o fim. Antonelli parou na 28, sob safety car virtual, tirou a diferença e o passou em pista na 50.",
+      "volta": 50
+    },
+    "spanish": {
+      "manchete": "Uma volta nos boxes muda a corrida de Madri para Antonelli",
+      "momento": "Antonelli e Verstappen pararam na volta 14, com o safety car virtual. O líder Norris parou na 15, já no fim da neutralização, e caiu para 5º. Antonelli herdou a ponta de Leclerc na 48.",
+      "volta": 15
+    },
+    "azerbaijan": {
+      "manchete": "Russell lidera tudo em Baku e vence por 0,196 s",
+      "momento": "Na relargada da volta 36, Verstappen subiu para 2º e um toque entre Norris, Gasly e Colapinto tirou os três. Verstappen pressionou até o fim, mas Russell não perdeu a ponta.",
+      "volta": 36
+    },
+    "bahrain": {
+      "manchete": "Verstappen vence a primeira do ano na Malásia",
+      "momento": "A pista, escorregadia na largada, secou até a volta 10. Na relargada da volta 13, Verstappen passou Antonelli e tomou a ponta. Só a perdeu por uma volta, ao parar nos boxes, e venceu por 2,3 s.",
+      "volta": 13
+    },
+    "singapore": {
+      "manchete": "Verstappen lidera as 62 voltas e vence em Singapura",
+      "momento": "Verstappen tinha 18,1 s de folga sobre Norris na volta 28 e parou na 32 sem perder a ponta. Leclerc passou Hamilton em pista na 46 e ficou com o 2º lugar, a 7,3 s.",
+      "volta": 32
+    },
+    "united-states": {
+      "manchete": "Antonelli vence em Austin e fica a um passo do título",
+      "momento": "Antonelli parou na volta 24, voltou em 4º e reassumiu a ponta na 32, após a parada de Verstappen. Leclerc passou Norris na 47 e Verstappen na 49 para ser 2º.",
+      "volta": 32
+    },
+    "mexico-city": {
+      "manchete": "Verstappen vence no México e Antonelli é campeão em 3º",
+      "momento": "Antonelli liderava e parou na volta 43. O safety car entrou na 44 e a bandeira vermelha na 45: Verstappen herdou a ponta e trocou os pneus com a corrida parada. Venceu por 0,8 s.",
+      "volta": 44
+    },
+    "sao-paulo": {
+      "manchete": "Norris vence em pista molhada e Verstappen vai de 21º a 2º",
+      "momento": "Norris tomou a ponta de Antonelli em pista na volta 20. A última troca de líder veio na 54: Antonelli parou, caiu para 5º, e Norris resistiu à volta da chuva no fim.",
+      "volta": 54
+    },
+    "las-vegas": {
+      "manchete": "Verstappen vence em Las Vegas após oito trocas de líder",
+      "momento": "Verstappen perdeu e retomou a ponta quatro vezes. Antonelli o passou na volta 43 e levou o troco na 44. Na 49, Norris passou Piastri e Antonelli e foi 2º; Piastri, que largou em 17º, foi 3º.",
+      "volta": 44
+    },
+    "qatar": {
+      "manchete": "Parada lenta de Russell abre caminho para Antonelli no Catar",
+      "momento": "Antonelli estava 0,6 s atrás quando Russell parou na volta 34 e perdeu 7,1 s a mais que o normal nos boxes. Antonelli parou na 35, voltou à frente e venceu por 31,5 s.",
+      "volta": 34
+    },
+    "abu-dhabi": {
+      "manchete": "De 8º à vitória: Verstappen fecha 2026 no topo",
+      "momento": "Em 8º após parar na volta 34, Verstappen passou quatro carros em pista: Russell na 41, Antonelli na 49, Norris na 53 e Piastri na 57, a uma volta do fim.",
+      "volta": 57
+    }
+  }
+}

@@ -26,6 +26,7 @@ f1-build = "f1platform.warehouse:main"
 f1-fixture = "f1platform.fixtures:main"
 f1-report = "f1platform.report:main"
 f1-season = "f1platform.season:main"
+f1-site = "f1platform.site.build:main"
 
 [build-system]
 requires = ["hatchling"]

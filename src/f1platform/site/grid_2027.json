@@ -1,0 +1,398 @@
+{
+ "temporada": 2027,
+ "consultado_em": "2026-12-22",
+ "fontes": [
+  {
+   "assunto": "grid",
+   "url": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+   "data": "2026-11-26"
+  },
+  {
+   "assunto": "grid",
+   "url": "https://www.crash.net/f1/feature/1088707/1/f1-2027-grid-every-teams-confirmed-driver-line",
+   "data": "2026-11-26"
+  },
+  {
+   "assunto": "calendario",
+   "url": "https://www.formula1.com/en/latest/article/everything-you-need-to-know-about-the-2027-f1-calendar.B8HW7bYE1DhRm4Ib1nlqT",
+   "data": "2026-09-16"
+  },
+  {
+   "assunto": "calendario",
+   "url": "https://www.crash.net/f1/news/1104728/1/f1-reveals-24-round-2027-calendar-10-sprint-races-including-monaco",
+   "data": "2026-09-16"
+  }
+ ],
+ "equipes": [
+  {
+   "equipe": "Mercedes",
+   "pilotos": [
+    {
+     "cod": "ANT",
+     "nome": "Kimi Antonelli",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "RUS",
+     "nome": "George Russell",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Ferrari",
+   "pilotos": [
+    {
+     "cod": "HAM",
+     "nome": "Lewis Hamilton",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "LEC",
+     "nome": "Charles Leclerc",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Red Bull Racing",
+   "pilotos": [
+    {
+     "cod": "VER",
+     "nome": "Max Verstappen",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "HAD",
+     "nome": "Isack Hadjar",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "McLaren",
+   "pilotos": [
+    {
+     "cod": "NOR",
+     "nome": "Lando Norris",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "PIA",
+     "nome": "Oscar Piastri",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Racing Bulls",
+   "pilotos": [
+    {
+     "cod": "LAW",
+     "nome": "Liam Lawson",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "LIN",
+     "nome": "Arvid Lindblad",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Alpine",
+   "pilotos": [
+    {
+     "cod": "GAS",
+     "nome": "Pierre Gasly",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "COL",
+     "nome": "Franco Colapinto",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Haas F1 Team",
+   "pilotos": [
+    {
+     "cod": "BEA",
+     "nome": "Oliver Bearman",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "CAM",
+     "nome": "Rafael Câmara",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26",
+     "observacao": "Estreante de 2027 na Haas no lugar de Ocon. Correu as quatro últimas etapas de 2026."
+    }
+   ]
+  },
+  {
+   "equipe": "Audi",
+   "pilotos": [
+    {
+     "cod": "HUL",
+     "nome": "Nico Hülkenberg",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "BOR",
+     "nome": "Gabriel Bortoleto",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Williams",
+   "pilotos": [
+    {
+     "cod": "SAI",
+     "nome": "Carlos Sainz",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "ALB",
+     "nome": "Alexander Albon",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  },
+  {
+   "equipe": "Aston Martin",
+   "pilotos": [
+    {
+     "cod": "ALO",
+     "nome": "Fernando Alonso",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26",
+     "observacao": "Expirava no fim de 2026. Confirmado pela lista oficial da F1; a Crash ainda dizia 'expected to stay'."
+    },
+    {
+     "cod": "STR",
+     "nome": "Lance Stroll",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26",
+     "observacao": "Confirmado pela lista oficial da F1; a Crash dizia 'expected to remain'."
+    }
+   ]
+  },
+  {
+   "equipe": "Cadillac",
+   "pilotos": [
+    {
+     "cod": "PER",
+     "nome": "Sergio Pérez",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    },
+    {
+     "cod": "BOT",
+     "nome": "Valtteri Bottas",
+     "confirmado": true,
+     "fonte": "https://www.formula1.com/en/latest/article/2027-f1-line-ups-confirmed-in-full-who-is-on-the-grid-for-next-season.4CSw0BzYUotJ459iJ8jEGX",
+     "data": "2026-11-26"
+    }
+   ]
+  }
+ ],
+ "calendario": [
+  {
+   "etapa": 1,
+   "gp": "Bahrein",
+   "sprint": true
+  },
+  {
+   "etapa": 2,
+   "gp": "Arábia Saudita",
+   "sprint": false
+  },
+  {
+   "etapa": 3,
+   "gp": "Austrália",
+   "sprint": true
+  },
+  {
+   "etapa": 4,
+   "gp": "Japão",
+   "sprint": true
+  },
+  {
+   "etapa": 5,
+   "gp": "China",
+   "sprint": false
+  },
+  {
+   "etapa": 6,
+   "gp": "Miami",
+   "sprint": false
+  },
+  {
+   "etapa": 7,
+   "gp": "Canadá",
+   "sprint": true
+  },
+  {
+   "etapa": 8,
+   "gp": "Mônaco",
+   "sprint": true
+  },
+  {
+   "etapa": 9,
+   "gp": "Portugal",
+   "sprint": false
+  },
+  {
+   "etapa": 10,
+   "gp": "Grã-Bretanha",
+   "sprint": true
+  },
+  {
+   "etapa": 11,
+   "gp": "Áustria",
+   "sprint": false
+  },
+  {
+   "etapa": 12,
+   "gp": "Bélgica",
+   "sprint": false
+  },
+  {
+   "etapa": 13,
+   "gp": "Hungria",
+   "sprint": false
+  },
+  {
+   "etapa": 14,
+   "gp": "Itália",
+   "sprint": true
+  },
+  {
+   "etapa": 15,
+   "gp": "Espanha (Madri)",
+   "sprint": false
+  },
+  {
+   "etapa": 16,
+   "gp": "Turquia",
+   "sprint": false
+  },
+  {
+   "etapa": 17,
+   "gp": "Azerbaijão",
+   "sprint": false
+  },
+  {
+   "etapa": 18,
+   "gp": "Singapura",
+   "sprint": false
+  },
+  {
+   "etapa": 19,
+   "gp": "Estados Unidos (Austin)",
+   "sprint": false
+  },
+  {
+   "etapa": 20,
+   "gp": "Cidade do México",
+   "sprint": false
+  },
+  {
+   "etapa": 21,
+   "gp": "São Paulo",
+   "sprint": true
+  },
+  {
+   "etapa": 22,
+   "gp": "Las Vegas",
+   "sprint": false
+  },
+  {
+   "etapa": 23,
+   "gp": "Catar",
+   "sprint": true
+  },
+  {
+   "etapa": 24,
+   "gp": "Abu Dhabi",
+   "sprint": true
+  }
+ ],
+ "regulamento": [
+  {
+   "texto": "Motor a combustão sobe de 400 para 420 kW e o elétrico cai de 350 para 300 kW: divisão de 53/47 para 58/42.",
+   "situacao": "ratificado",
+   "data": "2026-06-23",
+   "fontes": [
+    "https://www.formula1.com/en/latest/article/agreement-reached-on-proposed-f1-regulatory-changes-for-2027-and-2028.dlv3dZcWoXsXGbhw2WWyb",
+    "https://www.formula1.com/en/latest/article/fias-wmsc-ratifies-f1-regulatory-changes-for-2027-and-2028.ACyRcPvBKo8LRiOleCSJU"
+   ]
+  },
+  {
+   "texto": "Pequenos ajustes de aerodinâmica e carroceria para reduzir a carga total.",
+   "situacao": "acordado na Comissão da F1; detalhe das peças não confirmado",
+   "data": "2026-06-02",
+   "fontes": [
+    "https://www.planetf1.com/news/fia-statement-f1-commission-changes-2027-season"
+   ]
+  },
+  {
+   "texto": "Pré-temporada passa de três para quatro dias.",
+   "situacao": "ratificado",
+   "data": "2026-06-23",
+   "fontes": [
+    "https://www.formula1.com/en/latest/article/fias-wmsc-ratifies-f1-regulatory-changes-for-2027-and-2028.ACyRcPvBKo8LRiOleCSJU",
+    "https://www.planetf1.com/news/fia-statement-f1-commission-changes-2027-season"
+   ]
+  },
+  {
+   "texto": "Corridas mais curtas, de 305 para 290 km.",
+   "situacao": "aprovado na Comissão da F1; ratificação não verificada",
+   "data": "2026-09-21",
+   "fontes": [
+    "https://www.tsn.ca/motorsports/formula-1/article/f1-races-to-be-15-km-shorter-from-2027-after-fia-agrees-reduction-n1-49999414/"
+   ]
+  }
+ ]
+}
